@@ -1,0 +1,4093 @@
+openapi: 3.1.0
+info:
+  title: Habit Tracker API
+  version: 1.0.0
+  description: Approved endpoint baseline with proposed detailed schema refinements; see decision register D11. Not an implemented
+    or tested server contract. Decimal input positivity and cross-field business rules enforced by services. Cookie name is
+    configurable.
+servers:
+- url: /api/v1
+tags:
+- name: Authentication
+- name: Account
+- name: Habits
+- name: Targets
+- name: Entries
+- name: Dashboard
+- name: Analytics
+paths:
+  /auth/register:
+    post:
+      tags:
+      - Authentication
+      summary: Register
+      operationId: post_auth_register
+      description: UC-01. See business-rules.md and decision register for semantic requirements.
+      security: []
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/User'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+                required:
+                - data
+                additionalProperties: false
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '410':
+          $ref: '#/components/responses/Error410'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '419':
+          $ref: '#/components/responses/Error419'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '428':
+          $ref: '#/components/responses/Error428'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: X-XSRF-TOKEN
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  maxLength: 100
+                email:
+                  type: string
+                  format: email
+                  maxLength: 255
+                password:
+                  type: string
+                  format: password
+                password_confirmation:
+                  type: string
+                  format: password
+                timezone:
+                  type: string
+                  maxLength: 100
+              required:
+              - name
+              - email
+              - password
+              - password_confirmation
+              - timezone
+              additionalProperties: false
+  /auth/login:
+    post:
+      tags:
+      - Authentication
+      summary: Login
+      operationId: post_auth_login
+      description: UC-02. See business-rules.md and decision register for semantic requirements.
+      security: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/User'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+                required:
+                - data
+                additionalProperties: false
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '410':
+          $ref: '#/components/responses/Error410'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '419':
+          $ref: '#/components/responses/Error419'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '428':
+          $ref: '#/components/responses/Error428'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: X-XSRF-TOKEN
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                  maxLength: 255
+                password:
+                  type: string
+                  format: password
+              required:
+              - email
+              - password
+              additionalProperties: false
+  /auth/logout:
+    post:
+      tags:
+      - Authentication
+      summary: Logout
+      operationId: post_auth_logout
+      description: UC-03. See business-rules.md and decision register for semantic requirements.
+      security:
+      - sessionCookie: []
+      responses:
+        '204':
+          description: Session terminated; no body
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '410':
+          $ref: '#/components/responses/Error410'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '419':
+          $ref: '#/components/responses/Error419'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '428':
+          $ref: '#/components/responses/Error428'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: X-XSRF-TOKEN
+        in: header
+        required: true
+        schema:
+          type: string
+  /auth/forgot-password:
+    post:
+      tags:
+      - Authentication
+      summary: Request password recovery
+      operationId: post_auth_forgot_password
+      description: UC-04. See business-rules.md and decision register for semantic requirements.
+      security: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                    required:
+                    - message
+                    additionalProperties: false
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+                required:
+                - data
+                additionalProperties: false
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '410':
+          $ref: '#/components/responses/Error410'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '419':
+          $ref: '#/components/responses/Error419'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '428':
+          $ref: '#/components/responses/Error428'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: X-XSRF-TOKEN
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                  maxLength: 255
+              required:
+              - email
+              additionalProperties: false
+  /auth/reset-password:
+    post:
+      tags:
+      - Authentication
+      summary: Reset password
+      operationId: post_auth_reset_password
+      description: UC-04. See business-rules.md and decision register for semantic requirements.
+      security: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                    required:
+                    - message
+                    additionalProperties: false
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+                required:
+                - data
+                additionalProperties: false
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '410':
+          $ref: '#/components/responses/Error410'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '419':
+          $ref: '#/components/responses/Error419'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '428':
+          $ref: '#/components/responses/Error428'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: X-XSRF-TOKEN
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                  maxLength: 255
+                token:
+                  type: string
+                password:
+                  type: string
+                  format: password
+                password_confirmation:
+                  type: string
+                  format: password
+              required:
+              - email
+              - token
+              - password
+              - password_confirmation
+              additionalProperties: false
+  /me:
+    get:
+      tags:
+      - Account
+      summary: Profile
+      operationId: get_me
+      description: UC-05. See business-rules.md and decision register for semantic requirements.
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/User'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+                required:
+                - data
+                additionalProperties: false
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '410':
+          $ref: '#/components/responses/Error410'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '419':
+          $ref: '#/components/responses/Error419'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '428':
+          $ref: '#/components/responses/Error428'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+    patch:
+      tags:
+      - Account
+      summary: Update profile
+      operationId: patch_me
+      description: UC-05. See business-rules.md and decision register for semantic requirements.
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/User'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+                required:
+                - data
+                additionalProperties: false
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '410':
+          $ref: '#/components/responses/Error410'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '419':
+          $ref: '#/components/responses/Error419'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '428':
+          $ref: '#/components/responses/Error428'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: X-XSRF-TOKEN
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  maxLength: 100
+                email:
+                  type: string
+                  format: email
+                  maxLength: 255
+                version:
+                  type: integer
+                  minimum: 1
+              required:
+              - version
+              additionalProperties: false
+  /me/password:
+    put:
+      tags:
+      - Account
+      summary: Change password
+      operationId: put_me_password
+      description: UC-05. See business-rules.md and decision register for semantic requirements.
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                    required:
+                    - message
+                    additionalProperties: false
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+                required:
+                - data
+                additionalProperties: false
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '410':
+          $ref: '#/components/responses/Error410'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '419':
+          $ref: '#/components/responses/Error419'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '428':
+          $ref: '#/components/responses/Error428'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: X-XSRF-TOKEN
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                current_password:
+                  type: string
+                  format: password
+                password:
+                  type: string
+                  format: password
+                password_confirmation:
+                  type: string
+                  format: password
+                version:
+                  type: integer
+                  minimum: 1
+              required:
+              - current_password
+              - password
+              - password_confirmation
+              - version
+              additionalProperties: false
+  /me/timezone:
+    put:
+      tags:
+      - Account
+      summary: Schedule timezone
+      operationId: put_me_timezone
+      description: UC-05. See business-rules.md and decision register for semantic requirements.
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      current:
+                        $ref: '#/components/schemas/Timezone'
+                      pending:
+                        anyOf:
+                        - $ref: '#/components/schemas/Timezone'
+                        - type: 'null'
+                      version:
+                        type: integer
+                        minimum: 1
+                    required:
+                    - current
+                    - pending
+                    - version
+                    additionalProperties: false
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+                required:
+                - data
+                additionalProperties: false
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '410':
+          $ref: '#/components/responses/Error410'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '419':
+          $ref: '#/components/responses/Error419'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '428':
+          $ref: '#/components/responses/Error428'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: X-XSRF-TOKEN
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                timezone:
+                  type: string
+                  maxLength: 100
+                version:
+                  type: integer
+                  minimum: 1
+              required:
+              - timezone
+              - version
+              additionalProperties: false
+  /me/timezone-history:
+    get:
+      tags:
+      - Account
+      summary: Timezone history
+      operationId: get_me_timezone_history
+      description: UC-05. See business-rules.md and decision register for semantic requirements.
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Timezone'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+                required:
+                - data
+                additionalProperties: false
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '410':
+          $ref: '#/components/responses/Error410'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '419':
+          $ref: '#/components/responses/Error419'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '428':
+          $ref: '#/components/responses/Error428'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+  /habits:
+    get:
+      tags:
+      - Habits
+      summary: List habits
+      operationId: get_habits
+      description: UC-10. See business-rules.md and decision register for semantic requirements.
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Habit'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+                required:
+                - data
+                additionalProperties: false
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '410':
+          $ref: '#/components/responses/Error410'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '419':
+          $ref: '#/components/responses/Error419'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '428':
+          $ref: '#/components/responses/Error428'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: period
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - daily
+          - weekly
+          - monthly
+      - name: completion
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - completed
+          - incomplete
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - active
+          - archived
+          - all
+      - name: search
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: sort
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - display_order
+          - name
+          - created_at
+    post:
+      tags:
+      - Habits
+      summary: Create habit
+      operationId: post_habits
+      description: UC-06. See business-rules.md and decision register for semantic requirements.
+      security:
+      - sessionCookie: []
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Habit'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+                required:
+                - data
+                additionalProperties: false
+        '200':
+          description: Previously processed; latest representation; meta.idempotency_replayed true
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Habit'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+                required:
+                - data
+                additionalProperties: false
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '410':
+          $ref: '#/components/responses/Error410'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '419':
+          $ref: '#/components/responses/Error419'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '428':
+          $ref: '#/components/responses/Error428'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: X-XSRF-TOKEN
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateHabit'
+  /habits/{habit}:
+    get:
+      tags:
+      - Habits
+      summary: Habit details
+      operationId: get_habits_habit
+      description: UC-18. See business-rules.md and decision register for semantic requirements.
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/HabitDetails'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+                required:
+                - data
+                additionalProperties: false
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '410':
+          $ref: '#/components/responses/Error410'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '419':
+          $ref: '#/components/responses/Error419'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '428':
+          $ref: '#/components/responses/Error428'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: habit
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+    patch:
+      tags:
+      - Habits
+      summary: Edit habit
+      operationId: patch_habits_habit
+      description: UC-07. See business-rules.md and decision register for semantic requirements.
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Habit'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+                required:
+                - data
+                additionalProperties: false
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '410':
+          $ref: '#/components/responses/Error410'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '419':
+          $ref: '#/components/responses/Error419'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '428':
+          $ref: '#/components/responses/Error428'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: habit
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - name: X-XSRF-TOKEN
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateHabit'
+  /habits/{habit}/archive:
+    post:
+      tags:
+      - Habits
+      summary: Archive habit
+      operationId: post_habits_habit_archive
+      description: UC-09. See business-rules.md and decision register for semantic requirements.
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Habit'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+                required:
+                - data
+                additionalProperties: false
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '410':
+          $ref: '#/components/responses/Error410'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '419':
+          $ref: '#/components/responses/Error419'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '428':
+          $ref: '#/components/responses/Error428'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: habit
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - name: X-XSRF-TOKEN
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                version:
+                  type: integer
+                  minimum: 1
+              required:
+              - version
+              additionalProperties: false
+  /habits/{habit}/restore:
+    post:
+      tags:
+      - Habits
+      summary: Restore habit
+      operationId: post_habits_habit_restore
+      description: UC-11. See business-rules.md and decision register for semantic requirements.
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Habit'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+                required:
+                - data
+                additionalProperties: false
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '410':
+          $ref: '#/components/responses/Error410'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '419':
+          $ref: '#/components/responses/Error419'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '428':
+          $ref: '#/components/responses/Error428'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: habit
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - name: X-XSRF-TOKEN
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                version:
+                  type: integer
+                  minimum: 1
+              required:
+              - version
+              additionalProperties: false
+  /habits/order:
+    put:
+      tags:
+      - Habits
+      summary: Reorder habits
+      operationId: put_habits_order
+      description: UC-12. See business-rules.md and decision register for semantic requirements.
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      habit_ids:
+                        type: array
+                        items:
+                          type: integer
+                          minimum: 1
+                      version:
+                        type: integer
+                        minimum: 1
+                    required:
+                    - habit_ids
+                    - version
+                    additionalProperties: false
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+                required:
+                - data
+                additionalProperties: false
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '410':
+          $ref: '#/components/responses/Error410'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '419':
+          $ref: '#/components/responses/Error419'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '428':
+          $ref: '#/components/responses/Error428'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: X-XSRF-TOKEN
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                habit_ids:
+                  type: array
+                  items:
+                    type: integer
+                    minimum: 1
+                version:
+                  type: integer
+                  minimum: 1
+              required:
+              - habit_ids
+              - version
+              additionalProperties: false
+  /habits/{habit}/status-history:
+    get:
+      tags:
+      - Habits
+      summary: Status history
+      operationId: get_habits_habit_status_history
+      description: UC-18. See business-rules.md and decision register for semantic requirements.
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        status:
+                          type: string
+                          enum:
+                          - active
+                          - archived
+                        effective_at:
+                          type: string
+                          format: date-time
+                      required:
+                      - status
+                      - effective_at
+                      additionalProperties: false
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+                required:
+                - data
+                additionalProperties: false
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '410':
+          $ref: '#/components/responses/Error410'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '419':
+          $ref: '#/components/responses/Error419'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '428':
+          $ref: '#/components/responses/Error428'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: habit
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+  /habits/{habit}/targets:
+    get:
+      tags:
+      - Targets
+      summary: Target history
+      operationId: get_habits_habit_targets
+      description: UC-18. See business-rules.md and decision register for semantic requirements.
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      current:
+                        $ref: '#/components/schemas/Target'
+                      pending:
+                        anyOf:
+                        - $ref: '#/components/schemas/Target'
+                        - type: 'null'
+                      history:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Target'
+                    required:
+                    - current
+                    - pending
+                    - history
+                    additionalProperties: false
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+                required:
+                - data
+                additionalProperties: false
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '410':
+          $ref: '#/components/responses/Error410'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '419':
+          $ref: '#/components/responses/Error419'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '428':
+          $ref: '#/components/responses/Error428'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: habit
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+  /habits/{habit}/pending-target:
+    put:
+      tags:
+      - Targets
+      summary: Schedule target
+      operationId: put_habits_habit_pending_target
+      description: UC-08. See business-rules.md and decision register for semantic requirements.
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      current_target:
+                        $ref: '#/components/schemas/Target'
+                      pending_target:
+                        anyOf:
+                        - $ref: '#/components/schemas/Target'
+                        - type: 'null'
+                      streaks_will_restart:
+                        type: boolean
+                      initial_partial_period:
+                        type: boolean
+                      version:
+                        type: integer
+                        minimum: 1
+                    required:
+                    - current_target
+                    - pending_target
+                    - streaks_will_restart
+                    - initial_partial_period
+                    - version
+                    additionalProperties: false
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+                required:
+                - data
+                additionalProperties: false
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '410':
+          $ref: '#/components/responses/Error410'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '419':
+          $ref: '#/components/responses/Error419'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '428':
+          $ref: '#/components/responses/Error428'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: habit
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - name: X-XSRF-TOKEN
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                amount:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,8})(?:\.[0-9]{1,3})?$
+                period:
+                  type: string
+                  enum:
+                  - daily
+                  - weekly
+                  - monthly
+                version:
+                  type: integer
+                  minimum: 1
+              required:
+              - amount
+              - period
+              - version
+              additionalProperties: false
+  /habits/{habit}/entries:
+    post:
+      tags:
+      - Entries
+      summary: Register entry
+      operationId: post_habits_habit_entries
+      description: UC-13. See business-rules.md and decision register for semantic requirements.
+      security:
+      - sessionCookie: []
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/EntryMutation'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+                required:
+                - data
+                additionalProperties: false
+        '200':
+          description: Previously processed; latest representation; meta.idempotency_replayed true
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/EntryMutation'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+                required:
+                - data
+                additionalProperties: false
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '410':
+          $ref: '#/components/responses/Error410'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '419':
+          $ref: '#/components/responses/Error419'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '428':
+          $ref: '#/components/responses/Error428'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: habit
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - name: X-XSRF-TOKEN
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EntryCreate'
+    get:
+      tags:
+      - Entries
+      summary: Habit activity history
+      operationId: get_habits_habit_entries
+      description: UC-19. See business-rules.md and decision register for semantic requirements.
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/EntryHistoryItem'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+                required:
+                - data
+                additionalProperties: false
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '410':
+          $ref: '#/components/responses/Error410'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '419':
+          $ref: '#/components/responses/Error419'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '428':
+          $ref: '#/components/responses/Error428'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: habit
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: include_archived
+        in: query
+        required: false
+        schema:
+          type: boolean
+      - name: sort
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - newest
+          - oldest
+  /entries:
+    get:
+      tags:
+      - Entries
+      summary: All activity history
+      operationId: get_entries
+      description: UC-19. See business-rules.md and decision register for semantic requirements.
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/EntryHistoryItem'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+                required:
+                - data
+                additionalProperties: false
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '410':
+          $ref: '#/components/responses/Error410'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '419':
+          $ref: '#/components/responses/Error419'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '428':
+          $ref: '#/components/responses/Error428'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: include_archived
+        in: query
+        required: false
+        schema:
+          type: boolean
+      - name: sort
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - newest
+          - oldest
+      - name: habit_id
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+  /entries/{entry}:
+    get:
+      tags:
+      - Entries
+      summary: Entry details
+      operationId: get_entries_entry
+      description: UC-19. See business-rules.md and decision register for semantic requirements.
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Entry'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+                required:
+                - data
+                additionalProperties: false
+          headers:
+            ETag:
+              schema:
+                type: string
+              description: Entry version precondition token
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '410':
+          $ref: '#/components/responses/Error410'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '419':
+          $ref: '#/components/responses/Error419'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '428':
+          $ref: '#/components/responses/Error428'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: entry
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+    patch:
+      tags:
+      - Entries
+      summary: Edit entry
+      operationId: patch_entries_entry
+      description: UC-14. See business-rules.md and decision register for semantic requirements.
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/EntryMutation'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+                required:
+                - data
+                additionalProperties: false
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '410':
+          $ref: '#/components/responses/Error410'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '419':
+          $ref: '#/components/responses/Error419'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '428':
+          $ref: '#/components/responses/Error428'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: entry
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - name: X-XSRF-TOKEN
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EntryUpdate'
+    delete:
+      tags:
+      - Entries
+      summary: Delete entry
+      operationId: delete_entries_entry
+      description: UC-15. See business-rules.md and decision register for semantic requirements.
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      deleted_entry_id:
+                        type: integer
+                        minimum: 1
+                      habit_summary:
+                        $ref: '#/components/schemas/HabitSummary'
+                    required:
+                    - deleted_entry_id
+                    - habit_summary
+                    additionalProperties: false
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+                required:
+                - data
+                additionalProperties: false
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '410':
+          $ref: '#/components/responses/Error410'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '419':
+          $ref: '#/components/responses/Error419'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '428':
+          $ref: '#/components/responses/Error428'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: entry
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - name: X-XSRF-TOKEN
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: If-Match
+        in: header
+        required: true
+        schema:
+          type: string
+  /dashboard:
+    get:
+      tags:
+      - Dashboard
+      summary: Dashboard
+      operationId: get_dashboard
+      description: UC-16. See business-rules.md and decision register for semantic requirements.
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Dashboard'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+                required:
+                - data
+                additionalProperties: false
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '410':
+          $ref: '#/components/responses/Error410'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '419':
+          $ref: '#/components/responses/Error419'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '428':
+          $ref: '#/components/responses/Error428'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: period
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - daily
+          - weekly
+          - monthly
+      - name: completion
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - completed
+          - incomplete
+  /habits/{habit}/progress:
+    get:
+      tags:
+      - Dashboard
+      summary: Current progress
+      operationId: get_habits_habit_progress
+      description: UC-18. See business-rules.md and decision register for semantic requirements.
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    anyOf:
+                    - type: object
+                      properties:
+                        habit_id:
+                          type: integer
+                          minimum: 1
+                        period:
+                          type: object
+                          properties:
+                            type:
+                              type: string
+                              enum:
+                              - daily
+                              - weekly
+                              - monthly
+                            starts_at:
+                              type: string
+                              format: date-time
+                            ends_at:
+                              type: string
+                              format: date-time
+                            eligible:
+                              type: boolean
+                            state:
+                              type: string
+                              enum:
+                              - ongoing
+                              - finished
+                            ineligibility_reasons:
+                              type: array
+                              items:
+                                type: string
+                          required:
+                          - type
+                          - starts_at
+                          - ends_at
+                          - eligible
+                          - state
+                          - ineligibility_reasons
+                          additionalProperties: false
+                        amount:
+                          type: string
+                          pattern: ^(?:0|[1-9][0-9]*)(?:\.[0-9]{1,3})?$
+                        target:
+                          type: string
+                          pattern: ^(?:0|[1-9][0-9]{0,8})(?:\.[0-9]{1,3})?$
+                        remaining:
+                          type: string
+                          pattern: ^(?:0|[1-9][0-9]*)(?:\.[0-9]{1,3})?$
+                        percentage:
+                          type: number
+                          minimum: 0
+                        status:
+                          type: string
+                          enum:
+                          - not_started
+                          - in_progress
+                          - completed
+                          - exceeded
+                      required:
+                      - habit_id
+                      - period
+                      - amount
+                      - target
+                      - remaining
+                      - percentage
+                      - status
+                      additionalProperties: false
+                    - type: 'null'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+                required:
+                - data
+                additionalProperties: false
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '410':
+          $ref: '#/components/responses/Error410'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '419':
+          $ref: '#/components/responses/Error419'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '428':
+          $ref: '#/components/responses/Error428'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: habit
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+  /habits/{habit}/streaks:
+    get:
+      tags:
+      - Dashboard
+      summary: Streaks
+      operationId: get_habits_habit_streaks
+      description: UC-18. See business-rules.md and decision register for semantic requirements.
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Streaks'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+                required:
+                - data
+                additionalProperties: false
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '410':
+          $ref: '#/components/responses/Error410'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '419':
+          $ref: '#/components/responses/Error419'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '428':
+          $ref: '#/components/responses/Error428'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: habit
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+  /habits/{habit}/periods:
+    get:
+      tags:
+      - Dashboard
+      summary: Historical periods
+      operationId: get_habits_habit_periods
+      description: UC-20. See business-rules.md and decision register for semantic requirements.
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Period'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+                required:
+                - data
+                additionalProperties: false
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '410':
+          $ref: '#/components/responses/Error410'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '419':
+          $ref: '#/components/responses/Error419'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '428':
+          $ref: '#/components/responses/Error428'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: habit
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - name: from
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+  /analytics/overview:
+    get:
+      tags:
+      - Analytics
+      summary: Overview
+      operationId: get_analytics_overview
+      description: UC-21. See business-rules.md and decision register for semantic requirements.
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Metrics'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+                required:
+                - data
+                additionalProperties: false
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '410':
+          $ref: '#/components/responses/Error410'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '419':
+          $ref: '#/components/responses/Error419'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '428':
+          $ref: '#/components/responses/Error428'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: range
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - last_7_days
+          - last_30_days
+          - last_90_days
+          - this_month
+          - this_year
+          - all_time
+          - custom
+          default: last_30_days
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: include_archived
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: true
+      - name: habit_id
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+  /analytics/habits:
+    get:
+      tags:
+      - Analytics
+      summary: Habit comparison
+      operationId: get_analytics_habits
+      description: UC-24. See business-rules.md and decision register for semantic requirements.
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/HabitMetrics'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+                required:
+                - data
+                additionalProperties: false
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '410':
+          $ref: '#/components/responses/Error410'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '419':
+          $ref: '#/components/responses/Error419'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '428':
+          $ref: '#/components/responses/Error428'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: range
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - last_7_days
+          - last_30_days
+          - last_90_days
+          - this_month
+          - this_year
+          - all_time
+          - custom
+          default: last_30_days
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: include_archived
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: true
+      - name: habit_id
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+  /analytics/habits/{habit}:
+    get:
+      tags:
+      - Analytics
+      summary: Individual analytics
+      operationId: get_analytics_habits_habit
+      description: UC-22. See business-rules.md and decision register for semantic requirements.
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/HabitMetrics'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+                required:
+                - data
+                additionalProperties: false
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '410':
+          $ref: '#/components/responses/Error410'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '419':
+          $ref: '#/components/responses/Error419'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '428':
+          $ref: '#/components/responses/Error428'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: habit
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - name: range
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - last_7_days
+          - last_30_days
+          - last_90_days
+          - this_month
+          - this_year
+          - all_time
+          - custom
+          default: last_30_days
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: include_archived
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: true
+  /analytics/trends:
+    get:
+      tags:
+      - Analytics
+      summary: Trends
+      operationId: get_analytics_trends
+      description: UC-22. See business-rules.md and decision register for semantic requirements.
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TrendPoint'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+                required:
+                - data
+                additionalProperties: false
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '410':
+          $ref: '#/components/responses/Error410'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '419':
+          $ref: '#/components/responses/Error419'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '428':
+          $ref: '#/components/responses/Error428'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: range
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - last_7_days
+          - last_30_days
+          - last_90_days
+          - this_month
+          - this_year
+          - all_time
+          - custom
+          default: last_30_days
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: include_archived
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: true
+      - name: habit_id
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+      - name: bucket
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - day
+          - week
+          - month
+  /analytics/heatmap:
+    get:
+      tags:
+      - Analytics
+      summary: Heatmap
+      operationId: get_analytics_heatmap
+      description: UC-23. See business-rules.md and decision register for semantic requirements.
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    anyOf:
+                    - type: array
+                      items:
+                        $ref: '#/components/schemas/ActivityCell'
+                    - type: array
+                      items:
+                        $ref: '#/components/schemas/PerformanceCell'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+                required:
+                - data
+                additionalProperties: false
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '410':
+          $ref: '#/components/responses/Error410'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '419':
+          $ref: '#/components/responses/Error419'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '428':
+          $ref: '#/components/responses/Error428'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: range
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - last_7_days
+          - last_30_days
+          - last_90_days
+          - this_month
+          - this_year
+          - all_time
+          - custom
+          default: last_30_days
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: include_archived
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: true
+      - name: habit_id
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+      - name: mode
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - activity
+          - performance
+  /analytics/behavior:
+    get:
+      tags:
+      - Analytics
+      summary: Behavioral patterns
+      operationId: get_analytics_behavior
+      description: UC-25. See business-rules.md and decision register for semantic requirements.
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Behavior'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+                required:
+                - data
+                additionalProperties: false
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '410':
+          $ref: '#/components/responses/Error410'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '419':
+          $ref: '#/components/responses/Error419'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '428':
+          $ref: '#/components/responses/Error428'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: range
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - last_7_days
+          - last_30_days
+          - last_90_days
+          - this_month
+          - this_year
+          - all_time
+          - custom
+          default: last_30_days
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: include_archived
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: true
+      - name: habit_id
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+  /analytics/comparison:
+    get:
+      tags:
+      - Analytics
+      summary: Previous range comparison
+      operationId: get_analytics_comparison
+      description: UC-24. See business-rules.md and decision register for semantic requirements.
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Comparison'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+                required:
+                - data
+                additionalProperties: false
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '410':
+          $ref: '#/components/responses/Error410'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '419':
+          $ref: '#/components/responses/Error419'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '428':
+          $ref: '#/components/responses/Error428'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: range
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - last_7_days
+          - last_30_days
+          - last_90_days
+          - this_month
+          - this_year
+          - all_time
+          - custom
+          default: last_30_days
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: include_archived
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: true
+      - name: habit_id
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: laravel_session
+      description: Configurable session cookie; Sanctum stateful authentication.
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            details:
+              type: object
+              additionalProperties: true
+            fields:
+              type: object
+              additionalProperties:
+                type: array
+                items:
+                  type: string
+          required:
+          - code
+          - message
+          additionalProperties: false
+      required:
+      - error
+      additionalProperties: false
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+          maxLength: 100
+        email:
+          type: string
+          format: email
+          maxLength: 255
+        timezone:
+          type: string
+          maxLength: 100
+        version:
+          type: integer
+          minimum: 1
+      required:
+      - id
+      - name
+      - email
+      - timezone
+      - version
+      additionalProperties: false
+    Timezone:
+      type: object
+      properties:
+        timezone:
+          type: string
+          maxLength: 100
+        effective_from:
+          type: string
+          format: date-time
+        effective_until:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+      required:
+      - timezone
+      - effective_from
+      - effective_until
+      additionalProperties: false
+    TargetInput:
+      type: object
+      properties:
+        amount:
+          type: string
+          pattern: ^(?:0|[1-9][0-9]{0,8})(?:\.[0-9]{1,3})?$
+        period:
+          type: string
+          enum:
+          - daily
+          - weekly
+          - monthly
+      required:
+      - amount
+      - period
+      additionalProperties: false
+    Target:
+      type: object
+      properties:
+        id:
+          type: integer
+          minimum: 1
+        amount:
+          type: string
+          pattern: ^(?:0|[1-9][0-9]{0,8})(?:\.[0-9]{1,3})?$
+        period:
+          type: string
+          enum:
+          - daily
+          - weekly
+          - monthly
+        effective_from:
+          type: string
+          format: date-time
+        effective_until:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+      required:
+      - id
+      - amount
+      - period
+      - effective_from
+      - effective_until
+      additionalProperties: false
+    Progress:
+      type: object
+      properties:
+        amount:
+          type: string
+          pattern: ^(?:0|[1-9][0-9]*)(?:\.[0-9]{1,3})?$
+        target:
+          type: string
+          pattern: ^(?:0|[1-9][0-9]{0,8})(?:\.[0-9]{1,3})?$
+        remaining:
+          type: string
+          pattern: ^(?:0|[1-9][0-9]*)(?:\.[0-9]{1,3})?$
+        percentage:
+          type: number
+          minimum: 0
+        status:
+          type: string
+          enum:
+          - not_started
+          - in_progress
+          - completed
+          - exceeded
+      required:
+      - amount
+      - target
+      - remaining
+      - percentage
+      - status
+      additionalProperties: false
+    Period:
+      type: object
+      properties:
+        period:
+          type: string
+          enum:
+          - daily
+          - weekly
+          - monthly
+        starts_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: string
+          format: date-time
+        eligible:
+          type: boolean
+        state:
+          type: string
+          enum:
+          - ongoing
+          - finished
+        ineligibility_reasons:
+          type: array
+          items:
+            type: string
+        amount:
+          type: string
+          pattern: ^(?:0|[1-9][0-9]*)(?:\.[0-9]{1,3})?$
+        target:
+          type: string
+          pattern: ^(?:0|[1-9][0-9]{0,8})(?:\.[0-9]{1,3})?$
+        percentage:
+          type: number
+          minimum: 0
+      required:
+      - period
+      - starts_at
+      - ends_at
+      - eligible
+      - state
+      - ineligibility_reasons
+      - amount
+      - target
+      - percentage
+      additionalProperties: false
+    StreakCurrent:
+      type: object
+      properties:
+        streak:
+          type: integer
+          minimum: 0
+        perfect_streak:
+          type: integer
+          minimum: 0
+        unit:
+          type: string
+          enum:
+          - days
+          - weeks
+          - months
+        state:
+          anyOf:
+          - type: string
+            enum:
+            - secured
+            - pending
+            - broken
+          - type: 'null'
+        perfect_state:
+          anyOf:
+          - type: string
+            enum:
+            - secured
+            - pending
+            - broken
+          - type: 'null'
+        provisional:
+          type: boolean
+      required:
+      - streak
+      - perfect_streak
+      - unit
+      - state
+      - perfect_state
+      - provisional
+      additionalProperties: false
+    StreakRecord:
+      type: object
+      properties:
+        streak:
+          type: integer
+          minimum: 0
+        perfect_streak:
+          type: integer
+          minimum: 0
+      required:
+      - streak
+      - perfect_streak
+      additionalProperties: false
+    Streaks:
+      type: object
+      properties:
+        current:
+          anyOf:
+          - $ref: '#/components/schemas/StreakCurrent'
+          - type: 'null'
+        longest:
+          type: object
+          properties:
+            daily:
+              anyOf:
+              - $ref: '#/components/schemas/StreakRecord'
+              - type: 'null'
+            weekly:
+              anyOf:
+              - $ref: '#/components/schemas/StreakRecord'
+              - type: 'null'
+            monthly:
+              anyOf:
+              - $ref: '#/components/schemas/StreakRecord'
+              - type: 'null'
+          required:
+          - daily
+          - weekly
+          - monthly
+          additionalProperties: false
+      required:
+      - current
+      - longest
+      additionalProperties: false
+    CreateHabit:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 100
+          minLength: 1
+        description:
+          anyOf:
+          - type: string
+          - type: 'null'
+        motivation:
+          anyOf:
+          - type: string
+          - type: 'null'
+        unit:
+          type: string
+          maxLength: 50
+          minLength: 1
+        allows_decimal:
+          type: boolean
+        icon:
+          type: string
+          maxLength: 50
+        color:
+          type: string
+          pattern: ^#[0-9A-Fa-f]{6}$
+        target:
+          $ref: '#/components/schemas/TargetInput'
+      required:
+      - name
+      - unit
+      - allows_decimal
+      - icon
+      - color
+      - target
+      additionalProperties: false
+    UpdateHabit:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 100
+          minLength: 1
+        description:
+          anyOf:
+          - type: string
+          - type: 'null'
+        motivation:
+          anyOf:
+          - type: string
+          - type: 'null'
+        unit:
+          type: string
+          maxLength: 50
+          minLength: 1
+        allows_decimal:
+          type: boolean
+        icon:
+          type: string
+          maxLength: 50
+        color:
+          type: string
+          pattern: ^#[0-9A-Fa-f]{6}$
+        version:
+          type: integer
+          minimum: 1
+      required:
+      - version
+      additionalProperties: false
+    Habit:
+      type: object
+      properties:
+        id:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+          maxLength: 100
+          minLength: 1
+        description:
+          anyOf:
+          - type: string
+          - type: 'null'
+        motivation:
+          anyOf:
+          - type: string
+          - type: 'null'
+        unit:
+          type: string
+          maxLength: 50
+          minLength: 1
+        allows_decimal:
+          type: boolean
+        icon:
+          type: string
+          maxLength: 50
+        color:
+          type: string
+          pattern: ^#[0-9A-Fa-f]{6}$
+        unit_locked:
+          type: boolean
+        status:
+          type: string
+          enum:
+          - active
+          - archived
+        display_order:
+          type: integer
+          minimum: 0
+        version:
+          type: integer
+          minimum: 1
+        current_target:
+          $ref: '#/components/schemas/Target'
+        pending_target:
+          anyOf:
+          - $ref: '#/components/schemas/Target'
+          - type: 'null'
+      required:
+      - id
+      - name
+      - description
+      - motivation
+      - unit
+      - allows_decimal
+      - icon
+      - color
+      - unit_locked
+      - status
+      - display_order
+      - version
+      - current_target
+      - pending_target
+      additionalProperties: false
+    HabitSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+        icon:
+          type: string
+        color:
+          type: string
+          pattern: ^#[0-9A-Fa-f]{6}$
+        unit:
+          type: string
+        unit_locked:
+          type: boolean
+        version:
+          type: integer
+          minimum: 1
+        target:
+          anyOf:
+          - $ref: '#/components/schemas/Target'
+          - type: 'null'
+        period:
+          anyOf:
+          - type: object
+            properties:
+              type:
+                type: string
+                enum:
+                - daily
+                - weekly
+                - monthly
+              starts_at:
+                type: string
+                format: date-time
+              ends_at:
+                type: string
+                format: date-time
+              eligible:
+                type: boolean
+              state:
+                type: string
+                enum:
+                - ongoing
+                - finished
+            required:
+            - type
+            - starts_at
+            - ends_at
+            - eligible
+            - state
+            additionalProperties: false
+          - type: 'null'
+        progress:
+          anyOf:
+          - $ref: '#/components/schemas/Progress'
+          - type: 'null'
+        streaks:
+          anyOf:
+          - $ref: '#/components/schemas/StreakCurrent'
+          - type: 'null'
+      required:
+      - id
+      - name
+      - icon
+      - color
+      - unit
+      - unit_locked
+      - version
+      - target
+      - period
+      - progress
+      - streaks
+      additionalProperties: false
+    HabitDetails:
+      type: object
+      properties:
+        habit:
+          $ref: '#/components/schemas/Habit'
+        summary:
+          $ref: '#/components/schemas/HabitSummary'
+        streaks:
+          $ref: '#/components/schemas/Streaks'
+        lifetime_amount:
+          type: string
+          pattern: ^(?:0|[1-9][0-9]*)(?:\.[0-9]{1,3})?$
+      required:
+      - habit
+      - summary
+      - streaks
+      - lifetime_amount
+      additionalProperties: false
+    Entry:
+      type: object
+      properties:
+        id:
+          type: integer
+          minimum: 1
+        habit_id:
+          type: integer
+          minimum: 1
+        amount:
+          type: string
+          pattern: ^(?:0|[1-9][0-9]{0,8})(?:\.[0-9]{1,3})?$
+        performed_at:
+          type: string
+          format: date-time
+        note:
+          anyOf:
+          - type: string
+          - type: 'null'
+        version:
+          type: integer
+          minimum: 1
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - habit_id
+      - amount
+      - performed_at
+      - note
+      - version
+      - created_at
+      - updated_at
+      additionalProperties: false
+    EntryHistoryItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          minimum: 1
+        habit_id:
+          type: integer
+          minimum: 1
+        amount:
+          type: string
+          pattern: ^(?:0|[1-9][0-9]{0,8})(?:\.[0-9]{1,3})?$
+        performed_at:
+          type: string
+          format: date-time
+        note:
+          anyOf:
+          - type: string
+          - type: 'null'
+        version:
+          type: integer
+          minimum: 1
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        habit_name:
+          type: string
+        unit:
+          type: string
+      required:
+      - id
+      - habit_id
+      - amount
+      - performed_at
+      - note
+      - version
+      - created_at
+      - updated_at
+      - habit_name
+      - unit
+      additionalProperties: false
+    EntryMutation:
+      type: object
+      properties:
+        entry:
+          $ref: '#/components/schemas/Entry'
+        habit_summary:
+          $ref: '#/components/schemas/HabitSummary'
+      required:
+      - entry
+      - habit_summary
+      additionalProperties: false
+    EntryCreate:
+      type: object
+      properties:
+        amount:
+          type: string
+          pattern: ^(?:0|[1-9][0-9]{0,8})(?:\.[0-9]{1,3})?$
+        performed_at:
+          type: string
+          format: date-time
+        note:
+          anyOf:
+          - type: string
+          - type: 'null'
+      required:
+      - amount
+      additionalProperties: false
+    EntryUpdate:
+      type: object
+      properties:
+        amount:
+          type: string
+          pattern: ^(?:0|[1-9][0-9]{0,8})(?:\.[0-9]{1,3})?$
+        performed_at:
+          type: string
+          format: date-time
+        note:
+          anyOf:
+          - type: string
+          - type: 'null'
+        version:
+          type: integer
+          minimum: 1
+      required:
+      - version
+      additionalProperties: false
+    Dashboard:
+      type: object
+      properties:
+        summary:
+          type: object
+          properties:
+            active_habits:
+              type: integer
+              minimum: 0
+            completed_habits:
+              type: integer
+              minimum: 0
+            overall_progress:
+              anyOf:
+              - type: number
+                minimum: 0
+                maximum: 100
+              - type: 'null'
+          required:
+          - active_habits
+          - completed_habits
+          - overall_progress
+          additionalProperties: false
+        habits:
+          type: array
+          items:
+            $ref: '#/components/schemas/HabitSummary'
+      required:
+      - summary
+      - habits
+      additionalProperties: false
+    Metrics:
+      type: object
+      properties:
+        participation_rate:
+          anyOf:
+          - type: number
+            minimum: 0
+            maximum: 100
+          - type: 'null'
+        completion_rate:
+          anyOf:
+          - type: number
+            minimum: 0
+            maximum: 100
+          - type: 'null'
+        average_normalized_progress:
+          anyOf:
+          - type: number
+            minimum: 0
+            maximum: 100
+          - type: 'null'
+        total_entries:
+          type: integer
+          minimum: 0
+        targets_achieved:
+          type: integer
+          minimum: 0
+        habits_analyzed:
+          type: integer
+          minimum: 0
+        habits_with_sufficient_data:
+          type: integer
+          minimum: 0
+      required:
+      - participation_rate
+      - completion_rate
+      - average_normalized_progress
+      - total_entries
+      - targets_achieved
+      - habits_analyzed
+      - habits_with_sufficient_data
+      additionalProperties: false
+    HabitMetrics:
+      type: object
+      properties:
+        habit_id:
+          type: integer
+          minimum: 1
+        unit:
+          type: string
+        total_amount:
+          type: string
+          pattern: ^(?:0|[1-9][0-9]*)(?:\.[0-9]{1,3})?$
+        total_entries:
+          type: integer
+          minimum: 0
+        eligible_periods:
+          type: integer
+          minimum: 0
+        participated_periods:
+          type: integer
+          minimum: 0
+        completed_periods:
+          type: integer
+          minimum: 0
+        participation_rate:
+          anyOf:
+          - type: number
+            minimum: 0
+            maximum: 100
+          - type: 'null'
+        completion_rate:
+          anyOf:
+          - type: number
+            minimum: 0
+            maximum: 100
+          - type: 'null'
+        average_normalized_progress:
+          anyOf:
+          - type: number
+            minimum: 0
+            maximum: 100
+          - type: 'null'
+      required:
+      - habit_id
+      - unit
+      - total_amount
+      - total_entries
+      - eligible_periods
+      - participated_periods
+      - completed_periods
+      - participation_rate
+      - completion_rate
+      - average_normalized_progress
+      additionalProperties: false
+    TrendPoint:
+      type: object
+      properties:
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        participation_rate:
+          anyOf:
+          - type: number
+            minimum: 0
+            maximum: 100
+          - type: 'null'
+        completion_rate:
+          anyOf:
+          - type: number
+            minimum: 0
+            maximum: 100
+          - type: 'null'
+        average_normalized_progress:
+          anyOf:
+          - type: number
+            minimum: 0
+            maximum: 100
+          - type: 'null'
+        total_entries:
+          type: integer
+          minimum: 0
+        total_amount:
+          anyOf:
+          - type: string
+            pattern: ^(?:0|[1-9][0-9]*)(?:\.[0-9]{1,3})?$
+          - type: 'null'
+        unit:
+          anyOf:
+          - type: string
+          - type: 'null'
+      required:
+      - from
+      - to
+      - participation_rate
+      - completion_rate
+      - average_normalized_progress
+      - total_entries
+      - total_amount
+      - unit
+      additionalProperties: false
+    ActivityCell:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        entry_count:
+          type: integer
+          minimum: 0
+      required:
+      - date
+      - entry_count
+      additionalProperties: false
+    PerformanceCell:
+      type: object
+      properties:
+        period:
+          type: string
+          enum:
+          - daily
+          - weekly
+          - monthly
+        starts_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: string
+          format: date-time
+        percentage:
+          type: number
+          minimum: 0
+        eligible:
+          type: boolean
+        state:
+          type: string
+          enum:
+          - ongoing
+          - finished
+      required:
+      - period
+      - starts_at
+      - ends_at
+      - percentage
+      - eligible
+      - state
+      additionalProperties: false
+    BehaviorBin:
+      type: object
+      properties:
+        label:
+          type: string
+        entry_count:
+          type: integer
+          minimum: 0
+        amount:
+          anyOf:
+          - type: string
+            pattern: ^(?:0|[1-9][0-9]*)(?:\.[0-9]{1,3})?$
+          - type: 'null'
+      required:
+      - label
+      - entry_count
+      - amount
+      additionalProperties: false
+    Behavior:
+      type: object
+      properties:
+        time_of_day:
+          type: array
+          items:
+            $ref: '#/components/schemas/BehaviorBin'
+        day_of_week:
+          type: array
+          items:
+            $ref: '#/components/schemas/BehaviorBin'
+        unit:
+          anyOf:
+          - type: string
+          - type: 'null'
+      required:
+      - time_of_day
+      - day_of_week
+      - unit
+      additionalProperties: false
+    Comparison:
+      type: object
+      properties:
+        participation_rate:
+          type: object
+          properties:
+            current:
+              anyOf:
+              - type: number
+                minimum: 0
+                maximum: 100
+              - type: 'null'
+            previous:
+              anyOf:
+              - type: number
+                minimum: 0
+                maximum: 100
+              - type: 'null'
+            change_percentage_points:
+              anyOf:
+              - type: number
+              - type: 'null'
+          required:
+          - current
+          - previous
+          - change_percentage_points
+          additionalProperties: false
+        completion_rate:
+          type: object
+          properties:
+            current:
+              anyOf:
+              - type: number
+                minimum: 0
+                maximum: 100
+              - type: 'null'
+            previous:
+              anyOf:
+              - type: number
+                minimum: 0
+                maximum: 100
+              - type: 'null'
+            change_percentage_points:
+              anyOf:
+              - type: number
+              - type: 'null'
+          required:
+          - current
+          - previous
+          - change_percentage_points
+          additionalProperties: false
+        average_normalized_progress:
+          type: object
+          properties:
+            current:
+              anyOf:
+              - type: number
+                minimum: 0
+                maximum: 100
+              - type: 'null'
+            previous:
+              anyOf:
+              - type: number
+                minimum: 0
+                maximum: 100
+              - type: 'null'
+            change_percentage_points:
+              anyOf:
+              - type: number
+              - type: 'null'
+          required:
+          - current
+          - previous
+          - change_percentage_points
+          additionalProperties: false
+        total_entries:
+          type: object
+          properties:
+            current:
+              type: integer
+              minimum: 0
+            previous:
+              anyOf:
+              - type: integer
+                minimum: 0
+              - type: 'null'
+            change:
+              anyOf:
+              - type: number
+              - type: 'null'
+          required:
+          - current
+          - previous
+          - change
+          additionalProperties: false
+      required:
+      - participation_rate
+      - completion_rate
+      - average_normalized_progress
+      - total_entries
+      additionalProperties: false
+    Meta:
+      type: object
+      properties:
+        calculated_at:
+          type: string
+          format: date-time
+        timezone:
+          type: string
+          maxLength: 100
+        idempotency_replayed:
+          type: boolean
+        next_cursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+        has_more:
+          type: boolean
+        limit:
+          type: integer
+          minimum: 1
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        weighting:
+          type: string
+          enum:
+          - equal_per_habit
+        finished_periods_only:
+          type: boolean
+      required: []
+      additionalProperties: false
+  responses:
+    Error400:
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error401:
+      description: Unauthenticated
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error403:
+      description: Forbidden
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error404:
+      description: Not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error409:
+      description: Conflict
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error410:
+      description: Processed resource deleted
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error412:
+      description: Precondition failed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error419:
+      description: CSRF/session mismatch (proposed)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error422:
+      description: Validation failed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error428:
+      description: Version required
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error429:
+      description: Rate limit exceeded
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error500:
+      description: Unexpected failure
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error503:
+      description: Temporary unavailable
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
