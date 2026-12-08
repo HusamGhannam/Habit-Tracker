@@ -13,6 +13,8 @@ class Habit extends Model
     /** @use HasFactory<HabitFactory> */
     use HasFactory;
 
+    protected $dateFormat = 'Y-m-d H:i:s.uP';
+
     protected function casts(): array
     {
         return [

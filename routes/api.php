@@ -2,7 +2,10 @@
 
 use App\Http\Controllers\Api\V1\AccountController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\HabitController;
+use App\Http\Controllers\Api\V1\TargetController;
 use App\Http\Middleware\RequireFirstPartySession;
+use App\Http\Middleware\RequireIdempotencyKey;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->middleware(RequireFirstPartySession::class)->group(function (): void {
@@ -18,5 +21,15 @@ Route::prefix('v1')->middleware(RequireFirstPartySession::class)->group(function
         Route::put('me/password', [AccountController::class, 'changePassword']);
         Route::put('me/timezone', [AccountController::class, 'scheduleTimezone']);
         Route::get('me/timezone-history', [AccountController::class, 'timezoneHistory']);
+
+        Route::get('habits', [HabitController::class, 'index']);
+        Route::post('habits', [HabitController::class, 'store'])->middleware(RequireIdempotencyKey::class);
+        Route::put('habits/order', [HabitController::class, 'reorder']);
+        Route::patch('habits/{habit}', [HabitController::class, 'update'])->whereNumber('habit');
+        Route::post('habits/{habit}/archive', [HabitController::class, 'archive'])->whereNumber('habit');
+        Route::post('habits/{habit}/restore', [HabitController::class, 'restore'])->whereNumber('habit');
+        Route::get('habits/{habit}/status-history', [HabitController::class, 'statusHistory'])->whereNumber('habit');
+        Route::get('habits/{habit}/targets', [TargetController::class, 'history'])->whereNumber('habit');
+        Route::put('habits/{habit}/pending-target', [TargetController::class, 'schedule'])->whereNumber('habit');
     });
 });

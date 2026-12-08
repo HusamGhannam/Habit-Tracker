@@ -14,6 +14,8 @@ class HabitStatusHistory extends Model
 
     public const UPDATED_AT = null;
 
+    protected $dateFormat = 'Y-m-d H:i:s.uP';
+
     protected function casts(): array
     {
         return [

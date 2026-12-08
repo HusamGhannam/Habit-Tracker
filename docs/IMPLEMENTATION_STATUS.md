@@ -7,7 +7,7 @@
 | 9.1 Development foundation | Verified | Safe setup, independent PostgreSQL test connection, Sanctum smoke coverage and locked scaffold build verified. |
 | 9.2 Database schema and models | Verified | Seven PostgreSQL entities with approved constraints, models, and factories. Verified disposable-schema migration, rollback, and reapplication. |
 | 9.3 Authentication and account | Verified | Ten OpenAPI routes, session and recovery behavior, versioned updates, and archived timezone scheduling passed PostgreSQL tests. Live mail delivery remains deployment verification. |
-| 9.4 Habit and target management | Not started | |
+| 9.4 Habit and target management | Verified | Nine habit and target routes, lifecycle and ordering, prospective measurement changes, and concurrent idempotent creation. Completion filtering and habit details depend on later calculation milestones. |
 | 9.5 Domain engines | Not started | |
 | 9.6 Activity and idempotency | Not started | |
 | 9.7 Dashboard and history | Not started | |
@@ -39,6 +39,13 @@
 - The full suite passed 88 tests and 352 assertions, including a CSRF and database-backed session cookie round trip, registration rollback, credential and revision errors, password reset expiry and replay, and owner-scoped timezone scheduling with simultaneous target handling. All ten route methods and paths matched OpenAPI. Pint and Git whitespace checks passed.
 - Recovery notifications were tested without sending external mail. Verify real delivery and the reset page during deployment and PWA work. Historical local-date filter unions and full analytics remain future milestones.
 
+## Phase 9.4
+
+- Implemented habit creation, listing, updates, archive and restore, active ordering, status history, and target history and scheduling. Private habit reads and writes are owner scoped. The list supports status, applicable period, literal name search and stable ordering. Route inspection verified 19 cumulative application routes against OpenAPI.
+- The user and habit row locks protect revisions and target or lifecycle history. A duplicate status timestamp returns a conflict. Target changes preserve activated amounts and schedule at the end of the current period, accounting for an already-scheduled timezone change. Pre-entry measurement changes are versioned prospectively. [Habit API decisions](decisions/0004-habit-api-idempotency-and-status-collisions.md)
+- The full PostgreSQL-backed suite passed 112 tests and 506 assertions. Covered invalid measurements, rollback after a key write failure, retained and expired keys, cross-owner requests, ordering revision conflicts, lifecycle collisions, and target boundaries. Two independent PostgreSQL connections verified that a simultaneous matching create waited on the first transaction and replayed the same habit. Pint and Git whitespace checks passed.
+- Habit details and the list completion filter require the planned progress and streak calculations. The filter returns 503 while those calculations are unavailable. The permanent first-entry lock is enforced on definition edits once set. Entry registration and treatment of a measurement change still pending at the first entry belong to Phase 9.6.
+
 ## Next implementation task
 
-Start Phase 9.4 habits, target scheduling, lifecycle and ordering after approval of the remaining wire and idempotency decisions. The [original decision register](decisions/0001-open-decisions.md) continues to govern deferred decisions.
+Implement the independently tested period, progress and streak engines in Phase 9.5. Then use their results in the habit detail, completion filter, and dashboard paths. The [original decision register](decisions/0001-open-decisions.md) continues to govern deferred decisions.
