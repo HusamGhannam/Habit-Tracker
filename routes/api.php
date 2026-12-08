@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\AccountController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\EntryController;
 use App\Http\Controllers\Api\V1\HabitController;
 use App\Http\Controllers\Api\V1\TargetController;
 use App\Http\Middleware\RequireFirstPartySession;
@@ -31,5 +32,10 @@ Route::prefix('v1')->middleware(RequireFirstPartySession::class)->group(function
         Route::get('habits/{habit}/status-history', [HabitController::class, 'statusHistory'])->whereNumber('habit');
         Route::get('habits/{habit}/targets', [TargetController::class, 'history'])->whereNumber('habit');
         Route::put('habits/{habit}/pending-target', [TargetController::class, 'schedule'])->whereNumber('habit');
+
+        Route::post('habits/{habit}/entries', [EntryController::class, 'store'])->whereNumber('habit')->middleware(RequireIdempotencyKey::class);
+        Route::get('entries/{entry}', [EntryController::class, 'show'])->whereNumber('entry');
+        Route::patch('entries/{entry}', [EntryController::class, 'update'])->whereNumber('entry');
+        Route::delete('entries/{entry}', [EntryController::class, 'destroy'])->whereNumber('entry');
     });
 });

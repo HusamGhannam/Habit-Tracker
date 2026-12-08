@@ -9,7 +9,7 @@
 | 9.3 Authentication and account | Verified | Ten OpenAPI routes, session and recovery behavior, versioned updates, and archived timezone scheduling passed PostgreSQL tests. Live mail delivery remains deployment verification. |
 | 9.4 Habit and target management | Verified | Nine habit and target routes, lifecycle and ordering, prospective measurement changes, and concurrent idempotent creation. Completion filtering and habit details depend on later calculation milestones. |
 | 9.5 Domain engines | Verified | Independent period, progress and streak engines with exact quantities, archived calendar rules and provisional records. |
-| 9.6 Activity and idempotency | Not started | |
+| 9.6 Activity and idempotency | Verified | Entry mutations, strong ETag preconditions, permanent measurement locking, replay and expiry, and real PostgreSQL race tests. |
 | 9.7 Dashboard and history | Not started | |
 | 9.8 Analytics and API completion | Not started | |
 | 10–12 Verification, PWA and deployment | Not started | |
@@ -53,6 +53,14 @@
 - The isolated domain suite passed 42 tests and 162 assertions. The full suite passed 145 tests and 673 assertions, including integration with compiled historical timezone rules. Composer validation, Pint, and Git whitespace checks passed. The 19 existing route methods and paths remain aligned with OpenAPI.
 - The engines are independent of Laravel HTTP, Eloquent, and database queries. Entry mutation and live API integration remain downstream. There were no schema or API changes in this phase.
 
+## Phase 9.6
+
+- Implemented entry registration, detail with a version-bound ETag, edit, and hard deletion. Mutations check ownership, current archival state, historical lifecycle, applicable measurement precision, and version preconditions under the user and habit locks. Edits preserve registration time, and the first successful entry locks the measurement permanently.
+- A first entry keeps compatible pending target changes and removes an incompatible pending unit or precision change. Entry keys persist across hard deletion and replay the latest surviving entry. Expired keys may be reused and are pruned hourly when the Laravel scheduler is running. [Entry decisions](decisions/0006-entry-preconditions-and-first-measurement-lock.md)
+- Mutation responses evaluate the habit summary after commit using a consistent PostgreSQL read, archived timezone rules, exact SQL period totals, and the domain progress and streak engines. Completed and current periods are recalculated when an entry moves across a boundary.
+- The full suite passed 164 tests and 841 assertions. Independent PostgreSQL workers verified locking for concurrent same-key creation, stale edits, archive versus entry creation, and first entry versus unit scheduling. A simulated summary failure after commit replayed the saved entry on retry. Pint, Git whitespace checks, and all 23 route method and path comparisons against OpenAPI passed.
+- No schema changes were needed. The two paginated history collections, habit details, completion filtering and dashboard remain for Phase 9.7. The scheduler is registered but still needs a production runner during deployment.
+
 ## Next implementation task
 
-Implement Phase 9.6 activity registration, editing, hard deletion, permanent measurement locking, and transactional idempotency. Integrate the verified engines with habit details, completion filtering and dashboards in their planned phases.
+Implement Phase 9.7 dashboard, habit details, progress and streak endpoints, and owner-scoped cursor pagination for historical activity.
