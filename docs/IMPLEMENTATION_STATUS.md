@@ -11,7 +11,7 @@
 | 9.5 Domain engines | Verified | Independent period, progress and streak engines with exact quantities, archived calendar rules and provisional records. |
 | 9.6 Activity and idempotency | Verified | Entry mutations, strong ETag preconditions, permanent measurement locking, replay and expiry, and real PostgreSQL race tests. |
 | 9.7 Dashboard and history | Verified | Dashboard, habit details, progress, streaks, period history and both entry history collections use consistent reads. |
-| 9.8 Analytics and API completion | Not started | |
+| 9.8 Analytics and API completion | Verified | Seven analytics routes, 37-operation OpenAPI verification and a local PostgreSQL performance baseline. |
 | 10–12 Verification, PWA and deployment | Not started | |
 
 ## Phase 9.1
@@ -68,6 +68,13 @@
 - The full PostgreSQL-backed suite passed 176 tests and 996 assertions. Tests verified the global dashboard summary, owner isolation, batched queries across ten habits, exact cursor ties, tampering and mismatched filters, archived history defaults, and disjoint local-date ranges. All 30 implemented route methods and paths matched OpenAPI. Pint and Git whitespace checks passed.
 - No schema changes or deployment were needed. Representative load benchmarks and the seven analytics endpoints are still pending.
 
+## Phase 9.8
+
+- Implemented overview, per-habit metrics, trends, activity and performance heatmaps, behavior, and prior-range comparison. Analytics use a consistent read snapshot, archived local time, shared period and progress engines, and exact equal-habit rates. Raw counts include entries from ongoing and partial periods. [Analytics decisions](decisions/0008-analytics-contract-and-limits.md)
+- The full PostgreSQL suite passed 191 tests and 1,176 assertions. Tests cover partial and archived periods, disjoint date intervals, exact participation and completion, mixed measurement units, period attribution, prior-range deltas, corrections and deletion, owner isolation, throttling, and chart bounds.
+- All 37 route methods and paths matched OpenAPI. JSON Schema validation covered 237 successful responses across the 37 operations and 112 documented error responses captured from the test suite. Corrected the contract's escaped decimal patterns and aligned the account fixture with the database's initial version. Pint, Composer validation, and Git whitespace checks passed.
+- A single-client cloud fixture with 20 mixed-frequency habits and 600 entries measured the 90-day overview at 137 ms median with 11 SQL queries. Weekly trends measured 190 ms median and comparison measured 151 ms median. Each endpoint had one warm-up and eight timed in-process requests against PostgreSQL. Representative multi-client p95 benchmarks remain Stage 10 work.
+
 ## Next implementation task
 
-Implement Phase 9.8 analytics and verify all 37 endpoints against the OpenAPI contract.
+Begin Stage 10 security, concurrency, backup and restoration, and representative performance verification.

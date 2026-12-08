@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AccountController;
+use App\Http\Controllers\Api\V1\AnalyticsController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\EntryController;
@@ -47,5 +48,15 @@ Route::prefix('v1')->middleware(RequireFirstPartySession::class)->group(function
         Route::get('entries/{entry}', [EntryController::class, 'show'])->whereNumber('entry');
         Route::patch('entries/{entry}', [EntryController::class, 'update'])->whereNumber('entry');
         Route::delete('entries/{entry}', [EntryController::class, 'destroy'])->whereNumber('entry');
+
+        Route::prefix('analytics')->name('analytics.')->middleware('throttle:analytics')->group(function (): void {
+            Route::get('overview', AnalyticsController::class)->name('overview');
+            Route::get('habits', AnalyticsController::class)->name('habits');
+            Route::get('habits/{habit}', AnalyticsController::class)->name('habit')->whereNumber('habit');
+            Route::get('trends', AnalyticsController::class)->name('trends');
+            Route::get('heatmap', AnalyticsController::class)->name('heatmap');
+            Route::get('behavior', AnalyticsController::class)->name('behavior');
+            Route::get('comparison', AnalyticsController::class)->name('comparison');
+        });
     });
 });

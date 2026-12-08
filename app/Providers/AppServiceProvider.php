@@ -41,5 +41,6 @@ class AppServiceProvider extends ServiceProvider
         ], '', '&', PHP_QUERY_RFC3986));
 
         RateLimiter::for('password-recovery', fn (Request $request) => Limit::perMinute(3)->by($request->ip()));
+        RateLimiter::for('analytics', fn (Request $request) => Limit::perMinute(30)->by((string) $request->user()->getAuthIdentifier()));
     }
 }

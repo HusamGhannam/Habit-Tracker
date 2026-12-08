@@ -2,9 +2,8 @@ openapi: 3.1.0
 info:
   title: Habit Tracker API
   version: 1.0.0
-  description: Approved endpoint baseline with proposed detailed schema refinements; see decision register D11. Not an implemented
-    or tested server contract. Decimal input positivity and cross-field business rules enforced by services. Cookie name is
-    configurable.
+  description: Habit Tracker V1 contract. Decimal input positivity and cross-field business rules are
+    enforced by application services. The session cookie name is configurable.
 servers:
 - url: /api/v1
 tags:
@@ -2334,7 +2333,7 @@ paths:
       - Analytics
       summary: Overview
       operationId: get_analytics_overview
-      description: UC-21. See business-rules.md and decision register for semantic requirements.
+      description: UC-21. See the business rules and analytics contract. Analytics share a 30-request-per-minute owner limit.
       security:
       - sessionCookie: []
       responses:
@@ -2395,12 +2394,14 @@ paths:
           default: last_30_days
       - name: from
         in: query
+        description: Inclusive local start date, required with custom range.
         required: false
         schema:
           type: string
           format: date
       - name: to
         in: query
+        description: Inclusive local end date, required with custom range.
         required: false
         schema:
           type: string
@@ -2423,7 +2424,7 @@ paths:
       - Analytics
       summary: Habit comparison
       operationId: get_analytics_habits
-      description: UC-24. See business-rules.md and decision register for semantic requirements.
+      description: UC-24. See the business rules and analytics contract. Analytics share a 30-request-per-minute owner limit.
       security:
       - sessionCookie: []
       responses:
@@ -2486,12 +2487,14 @@ paths:
           default: last_30_days
       - name: from
         in: query
+        description: Inclusive local start date, required with custom range.
         required: false
         schema:
           type: string
           format: date
       - name: to
         in: query
+        description: Inclusive local end date, required with custom range.
         required: false
         schema:
           type: string
@@ -2514,7 +2517,7 @@ paths:
       - Analytics
       summary: Individual analytics
       operationId: get_analytics_habits_habit
-      description: UC-22. See business-rules.md and decision register for semantic requirements.
+      description: UC-22. See the business rules and analytics contract. Analytics share a 30-request-per-minute owner limit.
       security:
       - sessionCookie: []
       responses:
@@ -2581,12 +2584,14 @@ paths:
           default: last_30_days
       - name: from
         in: query
+        description: Inclusive local start date, required with custom range.
         required: false
         schema:
           type: string
           format: date
       - name: to
         in: query
+        description: Inclusive local end date, required with custom range.
         required: false
         schema:
           type: string
@@ -2603,7 +2608,7 @@ paths:
       - Analytics
       summary: Trends
       operationId: get_analytics_trends
-      description: UC-22. See business-rules.md and decision register for semantic requirements.
+      description: UC-22. See the business rules and analytics contract. Analytics share a 30-request-per-minute owner limit.
       security:
       - sessionCookie: []
       responses:
@@ -2616,6 +2621,7 @@ paths:
                 properties:
                   data:
                     type: array
+                    maxItems: 366
                     items:
                       $ref: '#/components/schemas/TrendPoint'
                   meta:
@@ -2666,12 +2672,14 @@ paths:
           default: last_30_days
       - name: from
         in: query
+        description: Inclusive local start date, required with custom range.
         required: false
         schema:
           type: string
           format: date
       - name: to
         in: query
+        description: Inclusive local end date, required with custom range.
         required: false
         schema:
           type: string
@@ -2690,6 +2698,7 @@ paths:
           minimum: 1
       - name: bucket
         in: query
+        description: Calendar bucket. Ranges producing more than 366 points return 422.
         required: false
         schema:
           type: string
@@ -2697,13 +2706,14 @@ paths:
           - day
           - week
           - month
+          default: day
   /analytics/heatmap:
     get:
       tags:
       - Analytics
       summary: Heatmap
       operationId: get_analytics_heatmap
-      description: UC-23. See business-rules.md and decision register for semantic requirements.
+      description: UC-23. See the business rules and analytics contract. Analytics share a 30-request-per-minute owner limit.
       security:
       - sessionCookie: []
       responses:
@@ -2717,9 +2727,11 @@ paths:
                   data:
                     anyOf:
                     - type: array
+                      maxItems: 366
                       items:
                         $ref: '#/components/schemas/ActivityCell'
                     - type: array
+                      maxItems: 366
                       items:
                         $ref: '#/components/schemas/PerformanceCell'
                   meta:
@@ -2770,12 +2782,14 @@ paths:
           default: last_30_days
       - name: from
         in: query
+        description: Inclusive local start date, required with custom range.
         required: false
         schema:
           type: string
           format: date
       - name: to
         in: query
+        description: Inclusive local end date, required with custom range.
         required: false
         schema:
           type: string
@@ -2794,19 +2808,21 @@ paths:
           minimum: 1
       - name: mode
         in: query
+        description: Performance mode requires habit_id. Ranges producing more than 366 cells return 422.
         required: false
         schema:
           type: string
           enum:
           - activity
           - performance
+          default: activity
   /analytics/behavior:
     get:
       tags:
       - Analytics
       summary: Behavioral patterns
       operationId: get_analytics_behavior
-      description: UC-25. See business-rules.md and decision register for semantic requirements.
+      description: UC-25. See the business rules and analytics contract. Analytics share a 30-request-per-minute owner limit.
       security:
       - sessionCookie: []
       responses:
@@ -2867,12 +2883,14 @@ paths:
           default: last_30_days
       - name: from
         in: query
+        description: Inclusive local start date, required with custom range.
         required: false
         schema:
           type: string
           format: date
       - name: to
         in: query
+        description: Inclusive local end date, required with custom range.
         required: false
         schema:
           type: string
@@ -2895,7 +2913,7 @@ paths:
       - Analytics
       summary: Previous range comparison
       operationId: get_analytics_comparison
-      description: UC-24. See business-rules.md and decision register for semantic requirements.
+      description: UC-24. See the business rules and analytics contract. Analytics share a 30-request-per-minute owner limit.
       security:
       - sessionCookie: []
       responses:
@@ -2956,12 +2974,14 @@ paths:
           default: last_30_days
       - name: from
         in: query
+        description: Inclusive local start date, required with custom range.
         required: false
         schema:
           type: string
           format: date
       - name: to
         in: query
+        description: Inclusive local end date, required with custom range.
         required: false
         schema:
           type: string
@@ -3809,6 +3829,7 @@ components:
           type: string
           format: date
         entry_count:
+          description: Daily activity count. Display bins are 0, 1–2, 3–4, 5–6 and 7+.
           type: integer
           minimum: 0
       required:
@@ -3833,6 +3854,7 @@ components:
         percentage:
           type: number
           minimum: 0
+          maximum: 100
         eligible:
           type: boolean
         state:
@@ -3871,10 +3893,14 @@ components:
       properties:
         time_of_day:
           type: array
+          minItems: 24
+          maxItems: 24
           items:
             $ref: '#/components/schemas/BehaviorBin'
         day_of_week:
           type: array
+          minItems: 7
+          maxItems: 7
           items:
             $ref: '#/components/schemas/BehaviorBin'
         unit:

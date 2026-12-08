@@ -92,7 +92,7 @@ test('profile belongs to the session identity and increments a matching version 
     $this->getJson('/api/v1/me')->assertUnauthorized();
     $this->actingAs($user, 'web');
 
-    $this->getJson('/api/v1/me')->assertOk()->assertJsonPath('data.id', $user->id);
+    $this->getJson('/api/v1/me')->assertOk()->assertJsonPath('data.id', $user->id)->assertJsonPath('data.version', 1);
     $this->patchJson('/api/v1/me', ['name' => 'No version'])->assertStatus(428)->assertJsonPath('error.code', 'VERSION_REQUIRED');
     $this->patchJson('/api/v1/me', ['name' => 'New name', 'version' => 1, 'user_id' => $other->id])->assertUnprocessable();
     $this->patchJson('/api/v1/me', ['email' => $other->email, 'version' => 1])->assertUnprocessable();

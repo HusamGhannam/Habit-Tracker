@@ -135,23 +135,10 @@ final class PerformanceService
                 return new PeriodHistory([], $at);
             }
 
-            $span = new PeriodBounds($matches[0]->from, $matches[array_key_last($matches)]->until);
-            $history = $habit->targets()->orderBy('effective_from')->get();
-            $lifecycle = $habit->statusHistory()->orderBy('effective_at')->get();
-
-            $periods = $this->habitPeriods($habit, $history, $lifecycle, $zones, $span, $at);
-            $intersecting = (static function () use ($periods, $matches): Generator {
-                $index = 0;
-                foreach ($periods as $item) {
-                    $bounds = $item->period->bounds;
-                    while (isset($matches[$index]) && $matches[$index]->until->lessThanOrEqualTo($bounds->from)) {
-                        $index++;
-                    }
-                    if (isset($matches[$index]) && $matches[$index]->from->lessThan($bounds->until)) {
-                        yield $item;
-                    }
-                }
-            })();
+            $habits = collect([$habit]);
+            $history = $this->query->targets([$habit->id]);
+            $lifecycle = $this->query->lifecycle([$habit->id]);
+            $intersecting = $this->periodsInRange($habits, $history, $lifecycle, $zones, $matches, $at);
             $results = [];
             foreach ($this->evaluate($intersecting, $at) as [, $result]) {
                 $results[] = $result;
@@ -159,6 +146,44 @@ final class PerformanceService
 
             return new PeriodHistory($results, $at);
         });
+    }
+
+    /**
+     * @param  list<PeriodBounds>  $matches  Ordered, coalesced UTC intervals.
+     * @return Generator<int, HabitPeriod>
+     */
+    public function periodsInRange(
+        Collection $habits, Collection $targets, Collection $lifecycle, array $zones, array $matches,
+        CarbonImmutable $at, bool $finishedEligibleOnly = false,
+    ): Generator {
+        if ($matches === []) {
+            return;
+        }
+
+        $span = new PeriodBounds($matches[0]->from, $matches[array_key_last($matches)]->until);
+        foreach ($habits as $habit) {
+            $index = 0;
+            $periods = $this->habitPeriods(
+                $habit, $targets->get($habit->id, collect()), $lifecycle->get($habit->id, collect()), $zones, $span, $at,
+            );
+            foreach ($periods as $item) {
+                $period = $item->period;
+                $bounds = $period->bounds;
+                while (isset($matches[$index]) && $matches[$index]->until->lessThanOrEqualTo($bounds->from)) {
+                    $index++;
+                }
+                $match = $matches[$index] ?? null;
+                if ($match === null || ! $match->from->lessThan($bounds->until)) {
+                    continue;
+                }
+                if ($finishedEligibleOnly && ($period->state !== PeriodState::Finished || ! $period->isEligible()
+                    || $bounds->from->lessThan($match->from) || $bounds->until->greaterThan($match->until))) {
+                    continue;
+                }
+
+                yield $item;
+            }
+        }
     }
 
     /** @return Generator<int, array{int, ProgressResult}> */
@@ -213,7 +238,7 @@ final class PerformanceService
     /** @param iterable<HabitPeriod> $periods
      * @return Generator<int, array{int, ProgressResult}>
      */
-    private function evaluate(iterable $periods, CarbonImmutable $at): Generator
+    public function evaluate(iterable $periods, CarbonImmutable $at): Generator
     {
         $batch = [];
         foreach ($periods as $period) {

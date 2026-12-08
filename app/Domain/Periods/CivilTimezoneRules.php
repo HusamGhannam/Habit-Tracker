@@ -15,7 +15,7 @@ final readonly class CivilTimezoneRules
         return $this->bounds($instant, $period)->until;
     }
 
-    public function bounds(CarbonImmutable $instant, string $period = 'daily'): PeriodBounds
+    public function localTime(CarbonImmutable $instant): CarbonImmutable
     {
         $at = $instant->getTimestamp();
         $offset = $this->initialOffset;
@@ -27,8 +27,13 @@ final readonly class CivilTimezoneRules
             $offset = $nextOffset;
         }
 
+        return $instant->utc()->addSeconds($offset);
+    }
+
+    public function bounds(CarbonImmutable $instant, string $period = 'daily'): PeriodBounds
+    {
         // Represent civil dates with UTC arithmetic, then resolve their boundaries using the archived offsets.
-        $local = CarbonImmutable::createFromTimestampUTC($at + $offset);
+        $local = $this->localTime($instant);
         $wallStart = match ($period) {
             'daily' => $local->startOfDay(),
             'weekly' => $local->startOfWeek(CarbonImmutable::MONDAY),
@@ -63,6 +68,17 @@ final readonly class CivilTimezoneRules
     public function matchingIntervals(?CarbonImmutable $localFrom, ?CarbonImmutable $localUntil, PeriodBounds $window): array
     {
         $intervals = [];
+        foreach ($this->offsetsWithin($window, $localFrom, $localUntil) as [$bounds]) {
+            $intervals[] = $bounds;
+        }
+
+        return $intervals;
+    }
+
+    /** @return iterable<array{PeriodBounds, int}> */
+    public function offsetsWithin(
+        PeriodBounds $window, ?CarbonImmutable $localFrom = null, ?CarbonImmutable $localUntil = null,
+    ): iterable {
         $begin = $window->from;
         $offset = $this->initialOffset;
 
@@ -79,7 +95,7 @@ final readonly class CivilTimezoneRules
 
             $match = $this->intersectOffset($localFrom, $localUntil, $begin, $change, $offset);
             if ($match !== null) {
-                $intervals[] = $match;
+                yield [$match, $offset];
             }
             $begin = $change;
             $offset = $nextOffset;
@@ -87,10 +103,8 @@ final readonly class CivilTimezoneRules
 
         $match = $this->intersectOffset($localFrom, $localUntil, $begin, $window->until, $offset);
         if ($match !== null) {
-            $intervals[] = $match;
+            yield [$match, $offset];
         }
-
-        return $intervals;
     }
 
     private function intersectOffset(

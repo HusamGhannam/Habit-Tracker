@@ -1,0 +1,10 @@
+# Analytics contract and limits
+
+Status — Accepted on December 8, 2026 for the Phase 9.8 parts of D11 and D14.
+
+- All seven analytics routes use the OpenAPI response shapes. The default range is `last_30_days` and archived habits are included by default. Custom filters require both inclusive dates. The API computes all values against one consistent snapshot.
+- Historical rates count only eligible finished periods wholly contained in the selected UTC intervals. Cross-habit rates give equal weight to each habit with eligible periods. Raw entry counts include matching activity from ongoing and partial periods. A trend counts each eligible period in the bucket containing its final included local day. Entries go into the bucket for their historical performed date.
+- Trends default to daily buckets. Weekly buckets start Monday and monthly buckets follow the calendar. Activity heatmap cells expose raw daily counts for the approved intensity bins `0`, `1–2`, `3–4`, `5–6`, `7+`. Performance heatmaps require an owned habit and expose intersecting tracking periods, capped percentages, eligibility, and ongoing or finished state.
+- Behavior exposes 24 hourly bins (`00:00` through `23:00`) and seven weekday bins ordered Monday through Sunday. The applicable archived timezone and release determine each bin. Amounts are totalled in the currently effective unit for an individual habit. Trends and behavior return null amount and unit across multiple habits or when no habit is selected by the filters.
+- A previous calendar range uses the comparable local date and elapsed time. When the corresponding day falls beyond a shorter prior month, the previous selection ends after that month. All-time comparisons return null prior values and deltas. Percentage-point deltas use the exact rates before response rounding.
+- A shared analytics limiter allows 30 requests per minute per owner. Trends and both heatmap modes return at most 366 cells. The API returns 422 when a chart exceeds the limit. Aggregate metrics remain available for all time. The approved limits do not establish production latency targets.
