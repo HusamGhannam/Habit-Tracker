@@ -1695,6 +1695,7 @@ paths:
         required: false
         schema:
           type: boolean
+          default: true
       - name: sort
         in: query
         required: false
@@ -1786,6 +1787,7 @@ paths:
         required: false
         schema:
           type: boolean
+          default: true
       - name: sort
         in: query
         required: false
@@ -3226,9 +3228,15 @@ components:
         perfect_streak:
           type: integer
           minimum: 0
+        streak_provisional:
+          type: boolean
+        perfect_streak_provisional:
+          type: boolean
       required:
       - streak
       - perfect_streak
+      - streak_provisional
+      - perfect_streak_provisional
       additionalProperties: false
     Streaks:
       type: object
@@ -3483,6 +3491,7 @@ components:
           $ref: '#/components/schemas/Streaks'
         lifetime_amount:
           type: string
+          description: Lifetime amount recorded in the currently effective measurement unit.
           pattern: ^(?:0|[1-9][0-9]*)(?:\.[0-9]{1,3})?$
       required:
       - habit

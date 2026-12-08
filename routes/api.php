@@ -2,8 +2,11 @@
 
 use App\Http\Controllers\Api\V1\AccountController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\EntryController;
+use App\Http\Controllers\Api\V1\EntryHistoryController;
 use App\Http\Controllers\Api\V1\HabitController;
+use App\Http\Controllers\Api\V1\HabitPerformanceController;
 use App\Http\Controllers\Api\V1\TargetController;
 use App\Http\Middleware\RequireFirstPartySession;
 use App\Http\Middleware\RequireIdempotencyKey;
@@ -23,7 +26,12 @@ Route::prefix('v1')->middleware(RequireFirstPartySession::class)->group(function
         Route::put('me/timezone', [AccountController::class, 'scheduleTimezone']);
         Route::get('me/timezone-history', [AccountController::class, 'timezoneHistory']);
 
+        Route::get('dashboard', DashboardController::class);
         Route::get('habits', [HabitController::class, 'index']);
+        Route::get('habits/{habit}', [HabitPerformanceController::class, 'details'])->whereNumber('habit');
+        Route::get('habits/{habit}/progress', [HabitPerformanceController::class, 'progress'])->whereNumber('habit');
+        Route::get('habits/{habit}/streaks', [HabitPerformanceController::class, 'streaks'])->whereNumber('habit');
+        Route::get('habits/{habit}/periods', [HabitPerformanceController::class, 'periods'])->whereNumber('habit');
         Route::post('habits', [HabitController::class, 'store'])->middleware(RequireIdempotencyKey::class);
         Route::put('habits/order', [HabitController::class, 'reorder']);
         Route::patch('habits/{habit}', [HabitController::class, 'update'])->whereNumber('habit');
@@ -34,6 +42,8 @@ Route::prefix('v1')->middleware(RequireFirstPartySession::class)->group(function
         Route::put('habits/{habit}/pending-target', [TargetController::class, 'schedule'])->whereNumber('habit');
 
         Route::post('habits/{habit}/entries', [EntryController::class, 'store'])->whereNumber('habit')->middleware(RequireIdempotencyKey::class);
+        Route::get('habits/{habit}/entries', [EntryHistoryController::class, 'index'])->whereNumber('habit');
+        Route::get('entries', [EntryHistoryController::class, 'index']);
         Route::get('entries/{entry}', [EntryController::class, 'show'])->whereNumber('entry');
         Route::patch('entries/{entry}', [EntryController::class, 'update'])->whereNumber('entry');
         Route::delete('entries/{entry}', [EntryController::class, 'destroy'])->whereNumber('entry');

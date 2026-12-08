@@ -10,7 +10,7 @@
 | 9.4 Habit and target management | Verified | Nine habit and target routes, lifecycle and ordering, prospective measurement changes, and concurrent idempotent creation. Completion filtering and habit details depend on later calculation milestones. |
 | 9.5 Domain engines | Verified | Independent period, progress and streak engines with exact quantities, archived calendar rules and provisional records. |
 | 9.6 Activity and idempotency | Verified | Entry mutations, strong ETag preconditions, permanent measurement locking, replay and expiry, and real PostgreSQL race tests. |
-| 9.7 Dashboard and history | Not started | |
+| 9.7 Dashboard and history | Verified | Dashboard, habit details, progress, streaks, period history and both entry history collections use consistent reads. |
 | 9.8 Analytics and API completion | Not started | |
 | 10–12 Verification, PWA and deployment | Not started | |
 
@@ -61,6 +61,13 @@
 - The full suite passed 164 tests and 841 assertions. Independent PostgreSQL workers verified locking for concurrent same-key creation, stale edits, archive versus entry creation, and first entry versus unit scheduling. A simulated summary failure after commit replayed the saved entry on retry. Pint, Git whitespace checks, and all 23 route method and path comparisons against OpenAPI passed.
 - No schema changes were needed. The two paginated history collections, habit details, completion filtering and dashboard remain for Phase 9.7. The scheduler is registered but still needs a production runner during deployment.
 
+## Phase 9.7
+
+- Implemented the dashboard, habit details, live progress, streak records, period history, entry history, and per-habit entry history. The habit completion filter now uses exact progress. Dashboard filters leave the overall summary unchanged.
+- Read endpoints use a repeatable-read snapshot and batch historical definitions and period totals. Activity cursors use the exact performed timestamp plus ID and are authenticated and scoped to the owner and filter. Local-date queries handle disjoint UTC ranges on repeated dates. Habit details total only the current unit and entry history shows historical units. [Read API decisions](decisions/0007-history-and-read-api-contract.md)
+- The full PostgreSQL-backed suite passed 176 tests and 996 assertions. Tests verified the global dashboard summary, owner isolation, batched queries across ten habits, exact cursor ties, tampering and mismatched filters, archived history defaults, and disjoint local-date ranges. All 30 implemented route methods and paths matched OpenAPI. Pint and Git whitespace checks passed.
+- No schema changes or deployment were needed. Representative load benchmarks and the seven analytics endpoints are still pending.
+
 ## Next implementation task
 
-Implement Phase 9.7 dashboard, habit details, progress and streak endpoints, and owner-scoped cursor pagination for historical activity.
+Implement Phase 9.8 analytics and verify all 37 endpoints against the OpenAPI contract.

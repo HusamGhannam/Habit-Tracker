@@ -10,3 +10,5 @@ Rule Cuba 2013 max - Nov Sun>=1 1:00 0 S
 Zone America/Havana -5:00 Cuba C%sT
 Zone Pacific/Apia -10:00 - -10 2011 Dec 30 10:00u
                   14:00 - +14
+Zone Test/Repeated_Date 0 - RDT 2026 Oct 25 00:30u
+                       -1:00 - RST

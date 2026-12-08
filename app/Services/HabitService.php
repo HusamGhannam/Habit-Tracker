@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\DTOs\CreatedHabit;
 use App\DTOs\HabitDefinition;
+use App\DTOs\HabitPerformance;
 use App\DTOs\TargetSchedule;
 use App\DTOs\TargetTimeline;
 use App\Exceptions\ApiProblem;
@@ -25,6 +26,8 @@ final class HabitService
         private HabitQuery $habits,
         private TargetService $targets,
         private IdempotencyService $idempotency,
+        private PerformanceService $performance,
+        private ReadSnapshot $snapshot,
     ) {}
 
     public function create(User $actor, string $key, array $input): CreatedHabit
@@ -67,14 +70,17 @@ final class HabitService
     /** @return Collection<int, HabitDefinition> */
     public function list(User $actor, array $filters): Collection
     {
-        if (isset($filters['completion'])) {
-            throw new ApiProblem(503, 'SERVICE_UNAVAILABLE', 'Completion filtering is unavailable until progress calculation is enabled.');
-        }
+        return $this->snapshot->forUser($actor, function (CarbonImmutable $at) use ($actor, $filters): Collection {
+            if (! isset($filters['completion'])) {
+                return $this->habits->list($actor, $filters, $at);
+            }
 
-        return DB::transaction(function () use ($actor, $filters): Collection {
-            $user = User::query()->sharedLock()->findOrFail($actor->id);
+            $habits = $this->habits->ordered($actor, $filters, $at)->get();
+            $completed = $filters['completion'] === 'completed';
 
-            return $this->habits->list($user, $filters, CarbonImmutable::now('UTC'));
+            return $this->performance->batch($actor, $habits, $at, withHistory: false)
+                ->filter(fn (HabitPerformance $result) => $result->summary->progress?->achieved() === $completed)
+                ->map(fn (HabitPerformance $result) => $result->definition)->values();
         });
     }
 

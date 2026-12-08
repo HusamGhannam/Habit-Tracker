@@ -54,6 +54,58 @@ final readonly class CivilTimezoneRules
         }
     }
 
+    /**
+     * Project a local-date interval onto this timezone's UTC timeline.
+     * An offset change can repeat part of a date or skip it entirely.
+     *
+     * @return list<PeriodBounds>
+     */
+    public function matchingIntervals(?CarbonImmutable $localFrom, ?CarbonImmutable $localUntil, PeriodBounds $window): array
+    {
+        $intervals = [];
+        $begin = $window->from;
+        $offset = $this->initialOffset;
+
+        foreach ($this->transitions as $utc => $nextOffset) {
+            $change = CarbonImmutable::createFromTimestampUTC($utc);
+            if ($change->lessThanOrEqualTo($begin)) {
+                $offset = $nextOffset;
+
+                continue;
+            }
+            if ($change->greaterThanOrEqualTo($window->until)) {
+                break;
+            }
+
+            $match = $this->intersectOffset($localFrom, $localUntil, $begin, $change, $offset);
+            if ($match !== null) {
+                $intervals[] = $match;
+            }
+            $begin = $change;
+            $offset = $nextOffset;
+        }
+
+        $match = $this->intersectOffset($localFrom, $localUntil, $begin, $window->until, $offset);
+        if ($match !== null) {
+            $intervals[] = $match;
+        }
+
+        return $intervals;
+    }
+
+    private function intersectOffset(
+        ?CarbonImmutable $localFrom,
+        ?CarbonImmutable $localUntil,
+        CarbonImmutable $begin,
+        CarbonImmutable $end,
+        int $offset,
+    ): ?PeriodBounds {
+        $from = max($begin, $localFrom?->subSeconds($offset) ?? $begin);
+        $until = min($end, $localUntil?->subSeconds($offset) ?? $end);
+
+        return $from->lessThan($until) ? new PeriodBounds($from, $until) : null;
+    }
+
     private function resolveBoundary(CarbonImmutable $civil): CarbonImmutable
     {
         $wallTime = $civil->getTimestamp();

@@ -31,6 +31,14 @@ final class HabitQuery
     /** @return Collection<int, HabitDefinition> */
     public function list(User $user, array $filters, CarbonImmutable $at): Collection
     {
+        return $this->ordered($user, $filters, $at)
+            ->with(['targets' => fn (HasMany $targets) => $this->liveTargets($targets, $at)])
+            ->get()
+            ->map(fn (Habit $habit) => new HabitDefinition($habit, TargetTimeline::at($habit->targets, $at)));
+    }
+
+    public function ordered(User $user, array $filters, CarbonImmutable $at): HasMany
+    {
         $instant = $at->format('Y-m-d H:i:s.uP');
         $query = $user->habits();
         $status = $filters['status'] ?? 'active';
@@ -54,10 +62,7 @@ final class HabitQuery
             default => 'display_order',
         };
 
-        return $query->orderBy($sort)->orderBy('id')
-            ->with(['targets' => fn (HasMany $targets) => $this->liveTargets($targets, $at)])
-            ->get()
-            ->map(fn (Habit $habit) => new HabitDefinition($habit, TargetTimeline::at($habit->targets, $at)));
+        return $query->orderBy($sort)->orderBy('id');
     }
 
     public function definition(Habit $habit, CarbonImmutable $at): HabitDefinition
