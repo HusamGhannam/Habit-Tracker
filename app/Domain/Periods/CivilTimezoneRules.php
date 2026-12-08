@@ -4,14 +4,18 @@ namespace App\Domain\Periods;
 
 use Carbon\CarbonImmutable;
 use InvalidArgumentException;
-use LogicException;
 
 final readonly class CivilTimezoneRules
 {
-    /** @param array<int, int> $transitions UTC Unix seconds mapped to the offset in effect */
+    /** @param array<int, int> $transitions UTC Unix seconds in ascending order mapped to the offset in effect */
     public function __construct(private int $initialOffset, private array $transitions) {}
 
     public function nextBoundary(CarbonImmutable $instant, string $period = 'daily'): CarbonImmutable
+    {
+        return $this->bounds($instant, $period)->until;
+    }
+
+    public function bounds(CarbonImmutable $instant, string $period = 'daily'): PeriodBounds
     {
         $at = $instant->getTimestamp();
         $offset = $this->initialOffset;
@@ -23,35 +27,47 @@ final readonly class CivilTimezoneRules
             $offset = $nextOffset;
         }
 
-        // Represent the civil calendar in UTC to avoid applying the host's timezone rules.
+        // Represent civil dates with UTC arithmetic, then resolve their boundaries using the archived offsets.
         $local = CarbonImmutable::createFromTimestampUTC($at + $offset);
-        $boundary = match ($period) {
-            'daily' => $local->startOfDay()->addDay(),
-            'weekly' => $local->startOfWeek(CarbonImmutable::MONDAY)->addWeek(),
-            'monthly' => $local->startOfMonth()->addMonth(),
+        $wallStart = match ($period) {
+            'daily' => $local->startOfDay(),
+            'weekly' => $local->startOfWeek(CarbonImmutable::MONDAY),
+            'monthly' => $local->startOfMonth(),
             default => throw new InvalidArgumentException('Unsupported calendar period.'),
         };
-        $wallTime = $boundary->getTimestamp();
 
-        foreach ($this->transitions as $utc => $nextOffset) {
-            if ($utc <= $at) {
-                continue;
+        $start = $this->resolveBoundary($wallStart);
+        while (true) {
+            $wallStart = match ($period) {
+                'daily' => $wallStart->addDay(),
+                'weekly' => $wallStart->addWeek(),
+                'monthly' => $wallStart->addMonth(),
+            };
+            $end = $this->resolveBoundary($wallStart);
+
+            if ($end->greaterThan($instant)) {
+                return new PeriodBounds($start, $end);
             }
 
-            $candidate = max($at, $wallTime - $offset);
+            // A backward transition may put the civil clock before a boundary that already occurred.
+            $start = $end;
+        }
+    }
+
+    private function resolveBoundary(CarbonImmutable $civil): CarbonImmutable
+    {
+        $wallTime = $civil->getTimestamp();
+        $candidate = $wallTime - $this->initialOffset;
+
+        foreach ($this->transitions as $utc => $offset) {
             if ($candidate < $utc) {
-                return CarbonImmutable::createFromTimestampUTC($candidate);
+                break;
             }
 
-            $at = $utc;
-            $offset = $nextOffset;
+            // In a gap, use the transition itself. In a repeat, the earlier candidate already won.
+            $candidate = max($utc, $wallTime - $offset);
         }
 
-        $candidate = CarbonImmutable::createFromTimestampUTC(max($at, $wallTime - $offset));
-        if ($candidate->lessThanOrEqualTo($instant)) {
-            throw new LogicException('A calendar boundary must be in the future.');
-        }
-
-        return $candidate;
+        return CarbonImmutable::createFromTimestampUTC($candidate);
     }
 }

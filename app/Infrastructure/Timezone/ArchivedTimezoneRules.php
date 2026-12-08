@@ -3,6 +3,7 @@
 namespace App\Infrastructure\Timezone;
 
 use App\Domain\Periods\CivilTimezoneRules;
+use App\Domain\Periods\PeriodBounds;
 use Carbon\CarbonImmutable;
 use RuntimeException;
 use Symfony\Component\Process\Process;
@@ -13,13 +14,24 @@ final class ArchivedTimezoneRules
 
     public function around(string $release, string $timezone, CarbonImmutable $instant): CivilTimezoneRules
     {
+        $utcYear = $instant->utc()->year;
+
+        return $this->load($release, $timezone, $utcYear - 1, $utcYear + 2);
+    }
+
+    public function between(string $release, string $timezone, PeriodBounds $range): CivilTimezoneRules
+    {
+        return $this->load($release, $timezone, $range->from->utc()->year - 1, $range->until->utc()->year + 2);
+    }
+
+    private function load(string $release, string $timezone, int $firstYear, int $lastYear): CivilTimezoneRules
+    {
         $file = $this->archive->zonePath($release, $timezone);
         if ($file === null) {
             throw new RuntimeException('The recorded timezone rules are unavailable.');
         }
 
-        $utcYear = $instant->utc()->year;
-        $years = ($utcYear - 1).','.($utcYear + 2);
+        $years = $firstYear.','.$lastYear;
         $output = (new Process(['zdump', '-i', '-c', $years, $file], env: ['LC_ALL' => 'C']))->setTimeout(5)->mustRun()->getOutput();
 
         $initialOffset = null;

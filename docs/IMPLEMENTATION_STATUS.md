@@ -8,7 +8,7 @@
 | 9.2 Database schema and models | Verified | Seven PostgreSQL entities with approved constraints, models, and factories. Verified disposable-schema migration, rollback, and reapplication. |
 | 9.3 Authentication and account | Verified | Ten OpenAPI routes, session and recovery behavior, versioned updates, and archived timezone scheduling passed PostgreSQL tests. Live mail delivery remains deployment verification. |
 | 9.4 Habit and target management | Verified | Nine habit and target routes, lifecycle and ordering, prospective measurement changes, and concurrent idempotent creation. Completion filtering and habit details depend on later calculation milestones. |
-| 9.5 Domain engines | Not started | |
+| 9.5 Domain engines | Verified | Independent period, progress and streak engines with exact quantities, archived calendar rules and provisional records. |
 | 9.6 Activity and idempotency | Not started | |
 | 9.7 Dashboard and history | Not started | |
 | 9.8 Analytics and API completion | Not started | |
@@ -46,6 +46,13 @@
 - The full PostgreSQL-backed suite passed 112 tests and 506 assertions. Covered invalid measurements, rollback after a key write failure, retained and expired keys, cross-owner requests, ordering revision conflicts, lifecycle collisions, and target boundaries. Two independent PostgreSQL connections verified that a simultaneous matching create waited on the first transaction and replayed the same habit. Pint and Git whitespace checks passed.
 - Habit details and the list completion filter require the planned progress and streak calculations. The filter returns 503 while those calculations are unavailable. The permanent first-entry lock is enforced on definition edits once set. Entry registration and treatment of a measurement change still pending at the first entry belong to Phase 9.6.
 
+## Phase 9.5
+
+- The period engine derives contiguous half-open UTC segments from historical targets, lifecycle, and archived timezone rules. It retains natural boundaries, reports why partial or archived segments are ineligible, and yields periods with no entries. Range selection preserves the segment's original bounds. Calendar tests cover Monday weeks, month starts, timezone changes, skipped and repeated local dates, and eligible 23-hour and 25-hour DST days.
+- Progress uses exact Brick Math decimals and rational percentages. Streak calculations distinguish participation and perfect streaks and track confirmed and provisional records by frequency. Restoration, frequency changes, and unit changes reset sequences before ineligible segments are skipped. Historical corrections recompute both current and longest streaks. [Domain decisions](decisions/0005-exact-progress-and-provisional-streak-records.md)
+- The isolated domain suite passed 42 tests and 162 assertions. The full suite passed 145 tests and 673 assertions, including integration with compiled historical timezone rules. Composer validation, Pint, and Git whitespace checks passed. The 19 existing route methods and paths remain aligned with OpenAPI.
+- The engines are independent of Laravel HTTP, Eloquent, and database queries. Entry mutation and live API integration remain downstream. There were no schema or API changes in this phase.
+
 ## Next implementation task
 
-Implement the independently tested period, progress and streak engines in Phase 9.5. Then use their results in the habit detail, completion filter, and dashboard paths. The [original decision register](decisions/0001-open-decisions.md) continues to govern deferred decisions.
+Implement Phase 9.6 activity registration, editing, hard deletion, permanent measurement locking, and transactional idempotency. Integrate the verified engines with habit details, completion filtering and dashboards in their planned phases.
