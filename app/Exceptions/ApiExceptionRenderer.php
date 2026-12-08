@@ -5,6 +5,7 @@ namespace App\Exceptions;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
 
@@ -16,6 +17,21 @@ final class ApiExceptionRenderer
             return null;
         }
 
+        if ($exception instanceof ValidationException) {
+            return response()->json(['error' => [
+                'code' => 'VALIDATION_FAILED',
+                'message' => 'The submitted data is invalid.',
+                'fields' => $exception->errors(),
+            ]], 422);
+        }
+
+        if ($exception instanceof ApiProblem) {
+            return response()->json(['error' => [
+                'code' => $exception->errorCode,
+                'message' => $exception->getMessage(),
+            ]], $exception->getStatusCode());
+        }
+
         $status = match (true) {
             $exception instanceof AuthenticationException => 401,
             $exception instanceof HttpExceptionInterface => $exception->getStatusCode(),
@@ -23,6 +39,7 @@ final class ApiExceptionRenderer
         };
 
         [$code, $message] = match ($status) {
+            400 => ['BAD_REQUEST', 'The request could not be read.'],
             401 => ['UNAUTHENTICATED', 'Authentication required.'],
             403 => ['FORBIDDEN', 'This operation is forbidden.'],
             404 => ['RESOURCE_NOT_FOUND', 'The requested resource was not found.'],

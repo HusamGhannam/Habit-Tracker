@@ -12,6 +12,8 @@ class UserTimezoneHistory extends Model
     /** @use HasFactory<UserTimezoneHistoryFactory> */
     use HasFactory;
 
+    protected $dateFormat = 'Y-m-d H:i:s.uP';
+
     protected function casts(): array
     {
         return [

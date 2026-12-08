@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | 9.1 Development foundation | Verified | Safe setup, independent PostgreSQL test connection, Sanctum smoke coverage and locked scaffold build verified. |
 | 9.2 Database schema and models | Verified | Seven PostgreSQL entities with approved constraints, models, and factories. Verified disposable-schema migration, rollback, and reapplication. |
-| 9.3 Authentication and account | In progress | Logout and shared API session, CSRF, and error handling verified. Other account workflows depend on the pending decisions below. |
+| 9.3 Authentication and account | Verified | Ten OpenAPI routes, session and recovery behavior, versioned updates, and archived timezone scheduling passed PostgreSQL tests. Live mail delivery remains deployment verification. |
 | 9.4 Habit and target management | Not started | |
 | 9.5 Domain engines | Not started | |
 | 9.6 Activity and idempotency | Not started | |
@@ -33,10 +33,12 @@
 
 ## Phase 9.3
 
-- Implemented `POST /api/v1/auth/logout`. The route requires a first-party Sanctum session and an authenticated web guard. A matching CSRF token is enforced on API mutations, including when a browser supplies a same-origin hint. Logout invalidates the session, rotates the token, and returns HTTP 204.
-- The API error renderer uses the contract envelope and hides exception details even in debug mode. The full suite passed 71 tests and 228 assertions, including logout authentication, CSRF rejection, session rotation, and safe API errors. Route inspection found one application endpoint of 37.
-- Registration, login, password recovery, account settings, timezone history and scheduling, and their feature and delivery checks remain to be implemented.
+- All ten account and authentication endpoints are implemented. Registration commits the user and initial timezone together. Login and logout rotate session state. The API requires the first-party Sanctum session cookie and a matching CSRF token for writes.
+- Profile and password changes check the account revision under a PostgreSQL row lock. Only real changes increment it. Recovery produces a generic acknowledgement and sends through the configured mail transport. Reset tokens expire and are consumed on use. A log transport is rejected to keep recovery credentials out of logs.
+- The timezone archive compiles versioned IANA rule sets, resolves each interval against its recorded release, handles skipped and repeated midnights, and coordinates pending target changes under the user and habit locks. The cloud workspace has release 2026c configured. [Account and timezone decisions](decisions/0003-account-contract-and-calendar-boundaries.md)
+- The full suite passed 88 tests and 352 assertions, including a CSRF and database-backed session cookie round trip, registration rollback, credential and revision errors, password reset expiry and replay, and owner-scoped timezone scheduling with simultaneous target handling. All ten route methods and paths matched OpenAPI. Pint and Git whitespace checks passed.
+- Recovery notifications were tested without sending external mail. Verify real delivery and the reset page during deployment and PWA work. Historical local-date filter unions and full analytics remain future milestones.
 
 ## Next implementation task
 
-Continue Phase 9.3 account and Sanctum session workflows. Confirm the affected OpenAPI refinements and authentication policy (D11/D13), account revision behavior (D06), and pending target handling during timezone changes (D04). The [original decision register](decisions/0001-open-decisions.md) continues to govern deferred decisions.
+Start Phase 9.4 habits, target scheduling, lifecycle and ordering after approval of the remaining wire and idempotency decisions. The [original decision register](decisions/0001-open-decisions.md) continues to govern deferred decisions.

@@ -1,0 +1,12 @@
+# version 2025b
+Zone Etc/UTC 0 - UTC
+Link Etc/UTC UTC
+Rule US 2007 max - Mar Sun>=8 2:00 1:00 D
+Rule US 2007 max - Nov Sun>=1 2:00 0 S
+Zone America/New_York -5:00 US E%sT
+Zone Asia/Tokyo 9:00 - JST
+Rule Cuba 2013 max - Mar Sun>=8 0:00 1:00 D
+Rule Cuba 2013 max - Nov Sun>=1 1:00 0 S
+Zone America/Havana -5:00 Cuba C%sT
+Zone Pacific/Apia -10:00 - -10 2011 Dec 30 10:00u
+                  14:00 - +14

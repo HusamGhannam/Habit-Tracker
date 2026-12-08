@@ -27,7 +27,13 @@ Use PHP 8.4 with PDO PostgreSQL, Composer, and local PostgreSQL 17. For scaffold
 4. Set `HABIT_TEST_DB_HOST`, `HABIT_TEST_DB_PORT`, `HABIT_TEST_DB_USERNAME`, and `HABIT_TEST_DB_PASSWORD` for the local test database as needed. Use process settings or an ignored `.env.testing` file. Run `APP_ENV=testing php artisan migrate`, then `composer test`. The test connection is fixed to `habits_tracker_test` and verifies the connected database and role. Use uncached configuration and run the Laravel suite serially.
 5. For frontend assets, run `npm ci --ignore-scripts` followed by `npm run build`.
 
-The application routes and frontend are developed in later milestones. See the status file for implemented behavior.
+### Account API prerequisites
+
+- Install the distro timezone database and its `zic` and `zdump` utilities. Run `php artisan habits:archive-timezones` to compile the installed `tzdata.zi` into `storage/app/private/tzdb/<release>`. Set `HABIT_TZDB_RELEASE` to the release printed by the command. `HABIT_TZDB_ARCHIVE` can set an absolute archive path. Retain every referenced release in shared, backed-up storage across deploys. Selecting a newer release leaves existing history pinned.
+- The API uses first-party Sanctum sessions. Fetch `GET /sanctum/csrf-cookie`, send cookie credentials from a configured stateful origin, and send the returned `X-XSRF-TOKEN` on API mutations. Use HTTPS and secure cookies in deployment.
+- Configure a mail delivery transport and the same-site `APP_URL` to deliver reset links. Local tests use the in-memory mailer. The API rejects the log transport because reset links contain credentials. The link opens `/reset-password`, which is reserved for the later PWA. The backend reset endpoint is `POST /api/v1/auth/reset-password`.
+
+See the status file for implemented behavior.
 
 ## Authority
 Approved product and business semantics take precedence over illustrative examples. API and database specifications must agree. New engineering defaults are labeled in the decision register; do not silently treat unresolved items as approved. No fabricated original rule IDs: the initial BR-01–20 wording was not recoverable in full; their known semantics are consolidated under local CORE identifiers. BR-21–29 numbering is retained. The API schema is a design baseline, not a verified server contract.
