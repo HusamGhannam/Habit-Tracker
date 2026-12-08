@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | 9.1 Development foundation | Verified | Safe setup, independent PostgreSQL test connection, Sanctum smoke coverage and locked scaffold build verified. |
 | 9.2 Database schema and models | Verified | Seven PostgreSQL entities with approved constraints, models, and factories. Verified disposable-schema migration, rollback, and reapplication. |
-| 9.3 Authentication and account | Not started | Authentication and account behavior require the schema and applicable decisions. |
+| 9.3 Authentication and account | In progress | Logout and shared API session, CSRF, and error handling verified. Other account workflows depend on the pending decisions below. |
 | 9.4 Habit and target management | Not started | |
 | 9.5 Domain engines | Not started | |
 | 9.6 Activity and idempotency | Not started | |
@@ -31,6 +31,12 @@
 - The full PostgreSQL-backed suite passed 65 tests and 204 assertions, including ownership restrictions, invalid values and orphan rows, history overlap, exact quantities, independent idempotency records, and migration round trips. Pint and Git whitespace checks passed.
 - The schema supports permanent unit locking and timezone release tracking. The transactional first-entry lock, timezone rule archive retrieval, and feature-level concurrency checks belong to later milestones.
 
+## Phase 9.3
+
+- Implemented `POST /api/v1/auth/logout`. The route requires a first-party Sanctum session and an authenticated web guard. A matching CSRF token is enforced on API mutations, including when a browser supplies a same-origin hint. Logout invalidates the session, rotates the token, and returns HTTP 204.
+- The API error renderer uses the contract envelope and hides exception details even in debug mode. The full suite passed 71 tests and 228 assertions, including logout authentication, CSRF rejection, session rotation, and safe API errors. Route inspection found one application endpoint of 37.
+- Registration, login, password recovery, account settings, timezone history and scheduling, and their feature and delivery checks remain to be implemented.
+
 ## Next implementation task
 
-Implement Phase 9.3 account and Sanctum session workflows. Confirm the affected OpenAPI refinements and authentication policy (D11/D13), account revision behavior (D06), and pending target handling during timezone changes (D04). The [original decision register](decisions/0001-open-decisions.md) continues to govern deferred decisions.
+Continue Phase 9.3 account and Sanctum session workflows. Confirm the affected OpenAPI refinements and authentication policy (D11/D13), account revision behavior (D06), and pending target handling during timezone changes (D04). The [original decision register](decisions/0001-open-decisions.md) continues to govern deferred decisions.
