@@ -39,19 +39,26 @@ final class AnalyticsQuery
             'behavior' => ["extract(isodow FROM $local)::integer AS weekday, extract(hour FROM $local)::integer AS hour,", '1, 2'],
         };
 
+        $amount = "'0.000'";
+        $targetJoin = '';
+        if (array_filter($units, fn (?string $unit): bool => $unit !== null) !== []) {
+            // Target intervals cannot overlap for a habit, so this join preserves the entry count.
+            $amount = 'COALESCE(SUM(entries.amount) FILTER (WHERE targets.id IS NOT NULL), 0.000)::text';
+            $targetJoin = <<<'SQL'
+                LEFT JOIN habit_targets AS targets ON targets.habit_id = entries.habit_id AND targets.unit = scope.unit
+                  AND targets.effective_from <= entries.performed_at
+                  AND (targets.effective_until IS NULL OR targets.effective_until > entries.performed_at)
+                SQL;
+        }
+
         return DB::select(<<<SQL
-            SELECT $keys count(*) AS entry_count,
-                COALESCE(SUM(entries.amount) FILTER (WHERE scope.unit IS NOT NULL AND EXISTS (
-                    SELECT 1 FROM habit_targets AS targets
-                    WHERE targets.habit_id = entries.habit_id AND targets.unit = scope.unit
-                      AND targets.effective_from <= entries.performed_at
-                      AND (targets.effective_until IS NULL OR targets.effective_until > entries.performed_at)
-                )), 0.000)::text AS amount
+            SELECT $keys count(*) AS entry_count, $amount AS amount
             FROM jsonb_to_recordset(CAST(? AS jsonb)) AS scope(habit_id bigint, unit text)
             JOIN habits ON habits.id = scope.habit_id AND habits.user_id = ?
             JOIN habit_entries AS entries ON entries.habit_id = habits.id
             JOIN jsonb_to_recordset(CAST(? AS jsonb)) AS spans(starts_at timestamptz, ends_at timestamptz, offset_seconds integer)
               ON entries.performed_at >= spans.starts_at AND entries.performed_at < spans.ends_at
+            $targetJoin
             GROUP BY $groupBy
             SQL, [json_encode($habits, JSON_THROW_ON_ERROR), $user->getKey(), json_encode($spans, JSON_THROW_ON_ERROR)]);
     }

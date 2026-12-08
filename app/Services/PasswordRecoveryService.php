@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Exceptions\ApiProblem;
 use App\Models\User;
 use Illuminate\Auth\Events\PasswordReset;
+use Illuminate\Support\ConfigurationUrlParser;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
@@ -18,7 +19,7 @@ final class PasswordRecoveryService
 {
     public function sendLink(string $email): void
     {
-        if (config('mail.mailers.'.config('mail.default').'.transport') === 'log') {
+        if (! $this->canSendResetLink(config('mail.default'))) {
             throw new ApiProblem(503, 'SERVICE_UNAVAILABLE', 'Password recovery is temporarily unavailable.');
         }
 
@@ -43,6 +44,37 @@ final class PasswordRecoveryService
                 report(new RuntimeException('Password recovery notification delivery failed.'));
             }
         }
+    }
+
+    /** @param list<string> $ancestors */
+    private function canSendResetLink(string $name, array $ancestors = []): bool
+    {
+        $mailer = config('mail.mailers.'.$name);
+        if (! is_array($mailer) || in_array($name, $ancestors, true)) {
+            return false;
+        }
+
+        if (isset($mailer['url'])) {
+            $mailer = (new ConfigurationUrlParser)->parseConfiguration($mailer);
+            $mailer['transport'] = $mailer['driver'] ?? null;
+        }
+
+        $transport = Str::lower(Str::camel($mailer['transport'] ?? ''));
+        if ($transport === '' || $transport === 'log') {
+            return false;
+        }
+        if (! in_array($transport, ['failover', 'roundrobin'], true)) {
+            return true;
+        }
+
+        $ancestors[] = $name;
+        foreach ($mailer['mailers'] ?? [] as $child) {
+            if (! $this->canSendResetLink($child, $ancestors)) {
+                return false;
+            }
+        }
+
+        return ! empty($mailer['mailers']);
     }
 
     public function reset(#[SensitiveParameter] array $credentials): void

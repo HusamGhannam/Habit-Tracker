@@ -2,12 +2,14 @@
 
 use App\Exceptions\ApiExceptionRenderer;
 use App\Infrastructure\Development\TestDatabaseManager;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Bootstrap\LoadConfiguration;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Illuminate\Support\Env;
+use Illuminate\Support\Facades\Log;
 
 $app = Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -20,6 +22,14 @@ $app = Application::configure(basePath: dirname(__DIR__))
         $middleware->statefulApi();
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->report(function (QueryException $exception): void {
+            // Both the formatted query and the driver error can contain private values.
+            Log::error('Database query failed.', [
+                'connection' => $exception->getConnectionName(),
+                'sqlstate' => (string) $exception->getCode(),
+            ]);
+        })->stop();
+
         $exceptions->render(new ApiExceptionRenderer);
 
         $exceptions->shouldRenderJsonWhen(

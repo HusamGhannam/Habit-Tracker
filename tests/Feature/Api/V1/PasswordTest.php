@@ -62,12 +62,17 @@ test('a current password change requires matching version and invalidates recove
     $this->assertAuthenticatedAs($user, 'web');
 });
 
-test('password recovery refuses to write reset credentials to the log transport', function () {
-    config(['mail.default' => 'log']);
+test('password recovery refuses mailers that can write reset credentials to logs', function (string $mailer) {
+    config([
+        'mail.default' => $mailer,
+        'mail.mailers.failover.mailers' => ['smtp', 'roundrobin'],
+        'mail.mailers.roundrobin.mailers' => ['array', 'log'],
+        'mail.mailers.url-configured' => ['transport' => 'smtp', 'url' => 'log://localhost'],
+    ]);
     Notification::fake();
     $user = User::factory()->create();
 
     $this->postJson('/api/v1/auth/forgot-password', ['email' => $user->email])->assertServiceUnavailable();
     $this->assertDatabaseMissing('password_reset_tokens', ['email' => $user->email]);
     Notification::assertNothingSent();
-});
+})->with(['log', 'failover', 'url-configured']);

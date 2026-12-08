@@ -12,7 +12,8 @@
 | 9.6 Activity and idempotency | Verified | Entry mutations, strong ETag preconditions, permanent measurement locking, replay and expiry, and real PostgreSQL race tests. |
 | 9.7 Dashboard and history | Verified | Dashboard, habit details, progress, streaks, period history and both entry history collections use consistent reads. |
 | 9.8 Analytics and API completion | Verified | Seven analytics routes, 37-operation OpenAPI verification and a local PostgreSQL performance baseline. |
-| 10–12 Verification, PWA and deployment | Not started | |
+| 10 Backend verification | Complete with performance follow-up | Security and concurrency checks, restore rehearsal, OpenAPI validation, and multi-client benchmark complete. Two five-year workloads exceeded provisional p95 targets. |
+| 11–12 PWA and deployment | Not started | |
 
 ## Phase 9.1
 
@@ -75,6 +76,13 @@
 - All 37 route methods and paths matched OpenAPI. JSON Schema validation covered 237 successful responses across the 37 operations and 112 documented error responses captured from the test suite. Corrected the contract's escaped decimal patterns and aligned the account fixture with the database's initial version. Pint, Composer validation, and Git whitespace checks passed.
 - A single-client cloud fixture with 20 mixed-frequency habits and 600 entries measured the 90-day overview at 137 ms median with 11 SQL queries. Weekly trends measured 190 ms median and comparison measured 151 ms median. Each endpoint had one warm-up and eight timed in-process requests against PostgreSQL. Representative multi-client p95 benchmarks remain Stage 10 work.
 
+## Stage 10
+
+- The PostgreSQL suite passed 199 tests and 1,228 assertions. OpenAPI matched all 37 registered operations, and JSON Schema validated 241 successful responses and 115 documented errors. Pint, Composer validation, and the locked Composer and npm dependency audits passed.
+- Hardened database error reporting and password recovery mail configuration. Verified separate-session revocation and added PostgreSQL races for target and timezone changes, reorder and archival, and idempotency cleanup and reuse.
+- Restored all seven application tables with 525,840 synthetic entries and the archived timezone rules. Restored data matched the source, and the application returned the same habit and analytics responses at a fixed instant.
+- The backend is ready for PWA integration. Under four concurrent clients, the five-year dashboard reached 1.91 s p95 and the all-time overview reached 2.51 s p95. Production performance and operating procedures remain open. [Full verification report](10-backend-verification.md)
+
 ## Next implementation task
 
-Begin Stage 10 security, concurrency, backup and restoration, and representative performance verification.
+Begin Stage 11 PWA implementation after confirming the frontend framework and deployment topology under D15. Track the long-history latency results through deployment verification.
