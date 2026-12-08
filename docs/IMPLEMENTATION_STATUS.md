@@ -5,7 +5,7 @@
 | Phase | Status | Evidence or gate |
 | --- | --- | --- |
 | 9.1 Development foundation | Verified | Safe setup, independent PostgreSQL test connection, Sanctum smoke coverage and locked scaffold build verified. |
-| 9.2 Database schema and models | In progress | User name and version constraints verified. Target measurement history (D02), timezone rule reproducibility (D03), and permanent parent deletion (D12) are blocked pending approval. |
+| 9.2 Database schema and models | Verified | Seven PostgreSQL entities with approved constraints, models, and factories. Verified disposable-schema migration, rollback, and reapplication. |
 | 9.3 Authentication and account | Not started | Authentication and account behavior require the schema and applicable decisions. |
 | 9.4 Habit and target management | Not started | |
 | 9.5 Domain engines | Not started | |
@@ -25,11 +25,12 @@
 
 ## Phase 9.2
 
-- PostgreSQL now enforces a 100-character user name and a positive, non-null integer user version with default 1. The migration locks the table while checking existing names and stops if any would need alteration. Eloquent casts the version to integer and excludes it from mass assignment.
-- Applied the migration to the verified local development and test databases. Four acceptance cases failed against the original schema. After migration, Pest passed all 25 tests and 58 assertions on PostgreSQL, including valid names at the Unicode character limit, invalid names above it, and zero or negative versions.
-- Verified the user migration rollback and reapplication on a temporary PostgreSQL table. The migration preserved existing names and rejected a legacy name it would otherwise shorten. The full suite now passes 27 tests and 68 assertions.
-- The remaining user schema changes, six other entities, and PostgreSQL exclusion constraints have yet to be verified. No application services or API endpoints were added in this phase.
+- All seven application tables are implemented with Eloquent models, relationships, and factories. The schema uses bigint identity keys, UTC account timestamps, normalized unique account email, exact decimal entry and target amounts, ownership foreign keys, and indexes for the approved access paths.
+- Target versions record measurement unit and precision. Timezone histories record the tzdb release. PostgreSQL exclusion constraints reject overlapping history for the same owner and accept adjacent intervals. Dependent rows restrict permanent parent deletion. Entry deletion leaves idempotency records intact. These rules reflect [the approved decisions for D02, D03, and D12](decisions/0002-historical-measurement-timezone-and-deletion.md).
+- Migrations applied to both verified local PostgreSQL 17 databases. An isolated PostgreSQL schema verified migration, rollback, and reapplication with existing rows and generated identifiers. Rollback of the account timestamp conversion rejects values the older type cannot represent.
+- The full PostgreSQL-backed suite passed 65 tests and 204 assertions, including ownership restrictions, invalid values and orphan rows, history overlap, exact quantities, independent idempotency records, and migration round trips. Pint and Git whitespace checks passed.
+- The schema supports permanent unit locking and timezone release tracking. The transactional first-entry lock, timezone rule archive retrieval, and feature-level concurrency checks belong to later milestones.
 
 ## Next implementation task
 
-Confirm D02, D03, and D12 before finalizing target history, timezone history and parent deletion behavior. Continue with the remaining Phase 9.2 migrations, model relationships and real PostgreSQL integrity tests. The [decision register](decisions/0001-open-decisions.md) continues to govern the dependent schema, API and domain work.
+Implement Phase 9.3 account and Sanctum session workflows. Confirm the affected OpenAPI refinements and authentication policy (D11/D13), account revision behavior (D06), and pending target handling during timezone changes (D04). The [original decision register](decisions/0001-open-decisions.md) continues to govern deferred decisions.

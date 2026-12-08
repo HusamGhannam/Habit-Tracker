@@ -39,6 +39,7 @@ final class TestDatabaseManager extends DatabaseManager
             'charset' => 'utf8',
             'prefix' => '',
             'search_path' => 'public',
+            'timezone' => 'UTC',
         ];
 
         $app['config']->set([
