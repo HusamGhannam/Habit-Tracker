@@ -27,7 +27,8 @@
 
 - PostgreSQL now enforces a 100-character user name and a positive, non-null integer user version with default 1. The migration locks the table while checking existing names and stops if any would need alteration. Eloquent casts the version to integer and excludes it from mass assignment.
 - Applied the migration to the verified local development and test databases. Four acceptance cases failed against the original schema. After migration, Pest passed all 25 tests and 58 assertions on PostgreSQL, including valid names at the Unicode character limit, invalid names above it, and zero or negative versions.
-- The migration rollback, remaining user schema changes, six other entities, and PostgreSQL exclusion constraints have yet to be verified. No application services or API endpoints were added in this phase.
+- Verified the user migration rollback and reapplication on a temporary PostgreSQL table. The migration preserved existing names and rejected a legacy name it would otherwise shorten. The full suite now passes 27 tests and 68 assertions.
+- The remaining user schema changes, six other entities, and PostgreSQL exclusion constraints have yet to be verified. No application services or API endpoints were added in this phase.
 
 ## Next implementation task
 
