@@ -1,10 +1,10 @@
 # Frontend coding instructions
 
-Follow the repository [AGENTS.md](../AGENTS.md). Read the [frontend plan](<../docs/frontend full plan.md>), the [OpenAPI contract](../docs/openapi.yaml), and the [frontend implementation status](../docs/FRONTEND_IMPLEMENTATION_STATUS.md) before implementing a feature. Keep Laravel authoritative for calculations, business rules, and authorization.
+Follow the repository [AGENTS.md](../AGENTS.md). Read the [frontend plan](<../docs/frontend full plan.md>), the [OpenAPI contract](../docs/openapi.yaml), the [frontend implementation status](../docs/FRONTEND_IMPLEMENTATION_STATUS.md), and the [frontend handover guide](../docs/FRONTEND_HANDOVER.md) before modifying frontend code. Keep Laravel authoritative for calculations, business rules, and authorization.
 
-- Use `src/app` for composition, `src/features` for feature workflows, `src/components` for shared UI, and `src/lib` for infrastructure. Shared code must stay independent of app composition and features. Expose explicit feature APIs when another feature needs to use them.
-- Access Laravel through the centralized Axios client and use TanStack Query for server state. Keep local form state separate. Generate contract types with `npm run api:generate` and keep the source OpenAPI contract authoritative.
-- Use the verified Sanctum session and CSRF flow. Keep credentials, recovery tokens, and private API data out of browser storage, service worker caches, and logs. Laravel must confirm the session before any authenticated UI or user-scoped query appears.
-- Follow the approved version and idempotency rules. Keep a creation intent’s UUID stable across a retry. User actions decide whether to retry writes. Offline writes are outside V1.
-- Use semantic tokens and accessible controls. Check keyboard navigation, focus, light and dark contrast, and mobile viewport behavior. Keep mocked data in test fixtures.
-- Run `npm run typecheck`, `npm run lint`, `npm run api:check`, and the applicable tests before committing. Update the implementation status with actual results.
+- Keep `src/app` for composition, `src/features` for feature workflows, `src/components` for shared UI, and `src/lib` for infrastructure. Shared modules (`src/{components,lib,config,hooks,types}`) must stay independent of `src/app` and `src/features`, and only `src/lib/api/**` may import `axios`.
+- Access Laravel through `createApiClient()` and `executeWithCsrfRecovery()` (for auth/account cookie flows) and use TanStack Query for server state with automatic mutation retries disabled. Regenerate contract types via `npm run api:generate` whenever `docs/openapi.yaml` changes.
+- Keep `AuthSessionProvider` and `ProtectedRouteBoundary` fail-closed in production: never render private screens or fire user-scoped queries before `/api/v1/me` verifies an authenticated session. Keep reset tokens out of browser storage and scrub query parameters immediately on `/reset-password`.
+- Keep development fixtures strictly isolated inside `src/mocks/*` behind `import.meta.env.DEV` dynamic imports so production builds strip all mock code.
+- Preserve approved version-locking (`version` on user/habit/entry mutations), `Idempotency-Key` UUID persistence across retries, exact decimal arithmetic, IANA timezone boundaries, and empty Workbox `runtimeCaching` with auth/API denylists.
+- Run `npm run format:check`, `npm run typecheck`, `npm run lint`, `npm run api:check`, `npm test -- --run`, and `NODE_ENV=production npm run build` after changes, and report actual verified results without exaggeration.

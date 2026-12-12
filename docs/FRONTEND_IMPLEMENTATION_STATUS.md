@@ -1,42 +1,16 @@
 # Frontend implementation status
 
-## Foundation
+## Status summary
 
-The React scaffold lives in `frontend/` on `feature/frontend-v1`, based on the completed backend and the published frontend plan. The repository-root Laravel package, Vite setup, routes, configuration, and database schema remain as they were.
+All twelve UI implementation phases (**Phases 01–12**) are implemented in `frontend/` as a complete React + TypeScript + Vite PWA UI prototype prepared for Laravel Sanctum integration. The repository-root Laravel backend, routes, database schema, and `docs/openapi.yaml` remain unmodified.
 
-- `src/app` owns composition, routing, layouts, and the Query provider and error boundary. `src/features` reserves the ten feature modules. `src/components` and `src/lib` hold reusable UI and infrastructure. ESLint restricts direct Axios imports to the API layer and keeps shared modules independent of app and feature composition.
-- The scaffold includes sign-in, registration, password recovery and reset, dashboard, habit detail, history, analytics, settings, and fallback routes. Protected paths display static placeholders and make zero private API requests. A verified session will be required when those features are integrated.
-- The Axios client uses the relative `/api/v1` base and Sanctum cookie and CSRF settings. Vite proxies `/api` and `/sanctum` in development. TypeScript contract types come from `docs/openapi.yaml` and have a drift check. TanStack Query keeps server state in memory and disables automatic mutation retries.
-- Tailwind and shadcn/ui foundations use the plan’s provisional light and dark tokens, system typography, and visible focus. Small Steps is the provisional brand. Vite generates the manifest and static precache bundle with registration deferred. The icon directory is reserved for approved assets.
+- **Design system & shell (Phases 01–02)**: Light/dark semantic tokens (`src/styles/tokens.css`), accessible UI primitives, responsive navigation (`MobileNavigation`, `DesktopSidebar`, `FocusedWorkflowLayout`, `AuthLayout`), and lazy-loaded route bundles.
+- **Core habit tracking (Phases 03–06)**: Dynamic-color `HabitCard`, Dashboard summary & filtering, Create/Edit habit workflows with `Idempotency-Key` retry stability and locked measurement indicators, Habit Details workspace, pending target scheduling, archival/restoration, active ordering, and Quick Log with historical zoned timestamp resolution and unusual-amount safeguards.
+- **History & analytics (Phases 07–09 + Activity Heatmap rebuild)**: Activity timeline & period-grouped history, activity inspection/correction/deletion with optimistic concurrency, Analytics Overview & individual habit performance, dual consistency metrics, rebuilt GitHub-style calendar Activity Heatmap (`Mon–Sun` rows, aligned month headers, fixed light/dark intensity tokens, `role="grid"` roving keyboard navigation, completeness-guarded summary, and distinct zero vs unavailable vs future vs outside-range states), frequency-aware Performance Heatmap, behavioral timing charts, and cross-habit comparisons without cross-unit summing.
+- **Authentication & account settings (Phases 10–11)**: Sanctum CSRF coordinator & 419 retry recovery, fail-closed `ProtectedRouteBoundary`, open-redirect guard, cross-tab `BroadcastChannel` logout sync, Login / Register (with initial IANA timezone picker) / Forgot Password / Reset Password (immediate URL query scrubbing), Settings hub, versioned Profile & Password management, delayed midnight Timezone scheduling + chronological history, local Appearance selector, and confirmed vs uncertain Logout reconciliation.
+- **PWA & final quality review (Phase 12)**: Original BrandMark PWA icons in `frontend/public/icons/`, Apple touch icon & mobile web app meta tags in `frontend/index.html`, Workbox static precaching with `runtimeCaching: []` and `/api` + `/sanctum` + auth `navigateFallbackDenylist`, unit + integration test suites covering Phases 01–12, and complete handover documentation in `docs/FRONTEND_HANDOVER.md`.
 
-## Locked dependencies
+## Verification boundary (honest scope)
 
-The package supports Node 22.13+ on the 22 line and Node 24. The verified runtime and `.nvmrc` pin are Node 24.22.3 with npm 11.19.1. The frontend lockfile records exact versions, including the following direct packages.
-
-| Area | Locked versions |
-| --- | --- |
-| Runtime and build | React and React DOM 19.3.1, TypeScript 5.9.3, Vite 8.4.2, Vite React plugin 6.3.1 |
-| Styling | Tailwind CSS and its Vite plugin 4.3.5, Lucide 0.577.0, class-variance-authority 0.7.1, clsx 2.1.1, tailwind-merge 3.7.3 |
-| Routing and data | React Router 7.18.7, TanStack Query 5.108.7, Axios 1.22.0, openapi-typescript 7.13.0 |
-| Forms and charts | React Hook Form 7.93.0, Zod 4.6.7, Recharts 3.11.3, React Is 19.3.1 |
-| PWA | Vite PWA plugin 1.3.0, Workbox Build 7.4.1 |
-| Quality tooling | ESLint 10.16.0, typescript-eslint 8.75.0, Prettier 3.10.2 |
-| Tests | Vitest 4.1.12, React Testing Library 16.3.3, jsdom 28.1.0, Playwright 1.65.2 |
-
-The lockfile overrides Workbox’s transitive `glob` to the patched 15.x line. A clean install and PWA build verified the override, and `npm audit --audit-level=moderate` reported zero vulnerabilities.
-
-## Verification
-
-| Check | Result |
-| --- | --- |
-| Clean `npm ci --ignore-scripts` | Passed |
-| `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run api:check` | Passed |
-| `npm run test:unit` and `npm run test:integration` | Passed, 9 unit and 10 integration tests |
-| `npm run build` | Passed, including manifest and service worker generation |
-| `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium npm run test:e2e` | Passed, four production-bundle checks across desktop and iPhone-sized Chromium viewports |
-| Vite proxy against local Laravel | `/sanctum/csrf-cookie` returned 204 and an XSRF cookie. `/api/v1/me` returned the expected unauthenticated 401. |
-| Laravel `composer test` using the dedicated PostgreSQL test connection | Passed, 199 tests and 1,228 assertions |
-
-## Next milestone
-
-Approve the visual prototype and complete the design system and app shell. Then connect the real Sanctum sign-in and session flow before enabling private screens. Feature implementation, production hosting, PWA icon assets, service worker registration, and actual iPhone installation verification remain later work.
+- **Verified**: TypeScript typecheck, ESLint (zero warnings + layer restriction rules), Prettier formatting, OpenAPI contract drift check (`openapi:check`), Vitest unit & component integration test suites (against `src/mocks/*`), and production Vite/Workbox build with dead-code elimination of `src/mocks/*`.
+- **Not verified in this run**: Live end-to-end execution against a running Laravel API/PostgreSQL instance, live Playwright browser run against the preview server in this container, and physical iPhone/Safari standalone home-screen installation. See `docs/FRONTEND_HANDOVER.md` for the exact pre-launch verification checklist.

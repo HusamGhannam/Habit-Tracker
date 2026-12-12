@@ -1,23 +1,30 @@
 # Small Steps frontend
 
-Small Steps is the React and TypeScript PWA for Habit Tracker. This package uses Vite, Tailwind CSS, shadcn/ui conventions, React Router, TanStack Query, and Axios. Laravel owns data, account sessions, and habit calculations.
+Small Steps is the React, TypeScript, and Vite Progressive Web App (PWA) frontend for Habit Tracker. It implements all user-facing phases (Phases 01–12) as an interactive UI prepared for Laravel Sanctum integration. Laravel remains the sole authority for persistence, streak/progress calculations, timezone scheduling, idempotency, optimistic concurrency, and authorization.
 
 ## Architecture
 
-| Directory                              | Responsibility                                                                          |
-| -------------------------------------- | --------------------------------------------------------------------------------------- |
-| `src/app`                              | Application composition, providers, router, and layouts                                 |
-| `src/features`                         | Feature-specific pages, hooks, schemas, and API adapters as each feature is implemented |
-| `src/components`                       | Shared UI primitives, feedback, navigation, and charts                                  |
-| `src/lib`                              | HTTP transport, generated API types, query policy, and shared infrastructure            |
-| `src/config`, `src/styles`             | Validated public environment settings and semantic design tokens                        |
-| `src/hooks`, `src/types`, `src/assets` | Shared hooks, presentation types, and bundled assets as needed                          |
-| `tests`                                | Unit tests, component integration tests, and browser smoke tests                        |
-| `public/icons`                         | Reserved for original PWA and Apple touch icon assets                                   |
+| Directory                               | Responsibility                                                                                              |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `src/app`                               | Application providers, React Router composition, route boundaries, and layouts                              |
+| `src/features/auth`                     | Sign in, registration, forgot password, reset password, and logout state hooks                              |
+| `src/features/account`                  | Account profile queries/mutations, password update, and profile summary                                     |
+| `src/features/settings`                 | Grouped settings hub, profile/password/timezone/appearance screens, and timezone history                    |
+| `src/features/dashboard`                | Main dashboard, overall summary, frequency/completion filters, and quick-log orchestration                  |
+| `src/features/habits`                   | Habit creation/editing, signature `HabitCard`, detail workspace, target scheduling, archival                |
+| `src/features/entries`                  | Quick-log sheet, historical timestamp resolution, activity editing, and deletion                            |
+| `src/features/history`                  | Chronological activity timeline, period-grouped view, and date-range inspection                             |
+| `src/features/analytics`                | Overview KPIs, completion trends, cross-habit comparisons, heatmaps, and timing patterns                    |
+| `src/components`                        | Shared UI primitives, forms, feedback alerts, navigation, and chart shells                                  |
+| `src/lib`                               | Axios client, Sanctum CSRF coordinator, session state, redirect guards, timezone & decimal utilities        |
+| `src/config`, `src/styles`, `src/hooks` | Validated public env config, semantic light/dark design tokens, and shared hooks                            |
+| `src/mocks`                             | Development-only (`import.meta.env.DEV`) stateful fixtures stripped from production builds                  |
+| `tests`                                 | Vitest unit/integration tests and Playwright browser smoke tests                                            |
+| `public/icons`                          | PWA app icons (`icon.svg`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`) |
 
 ## Local development
 
-Use Node.js 24.22.3 from `.nvmrc`, or Node.js 22.13 or later on the Node 22 release line. Run frontend npm commands from `frontend/`.
+Use Node.js 24.22.3 from `.nvmrc` (or Node.js 22.13+). Run commands from `frontend/` (or via `npm --prefix frontend ...` from the repository root):
 
 ```sh
 npm ci --ignore-scripts
@@ -25,12 +32,10 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open `http://127.0.0.1:3000` for the scaffold. To connect the development proxy, run `php artisan serve --host=127.0.0.1 --port=8000` from the repository root using the existing local Laravel setup. The frontend routes `/api` and `/sanctum` through Vite. The browser sees the API at the frontend origin.
-
-- `DEV_LARAVEL_ORIGIN` sets the server-side proxy destination. Its default is `http://127.0.0.1:8000`.
-- `VITE_API_BASE_URL` uses the same-origin `/api/v1` contract. `VITE_API_TIMEOUT_MS` sets the standard request timeout and defaults to 15000 ms. Treat all `VITE_*` values as public.
-- In local Laravel settings, include `127.0.0.1:3000` in `SANCTUM_STATEFUL_DOMAINS`. Use a host-only session cookie, and use `SESSION_SECURE_COOKIE=false` for local HTTP. Set the local `APP_URL` to the frontend origin when testing password-reset links. Production is intended to use HTTPS with the API and frontend under one origin.
-- The future sign-in flow starts by fetching `/sanctum/csrf-cookie`. The shared Axios configuration sends the browser session and the `X-XSRF-TOKEN` header on API calls. Application feature adapters will use this client during integration.
+- **Development preview (`import.meta.env.DEV === true`)**: Route adapters delegate to `src/mocks/*` so every workflow, scenario toggle, and state transition can be exercised without a database, while keeping authentication/session screens, redirects, CSRF hooks, and error flows testable.
+- **Production build (`import.meta.env.DEV === false`)**: Vite statically tree-shakes `src/mocks/*` out of `dist/`, starts `AuthSessionProvider` in `'checking'` status against `GET /api/v1/me`, and enforces fail-closed rendering via `ProtectedRouteBoundary`.
+- **Laravel proxy**: Vite proxies `/api` and `/sanctum` to `DEV_LARAVEL_ORIGIN` (default `http://127.0.0.1:8000`). Configure `SANCTUM_STATEFUL_DOMAINS`, same-origin cookies, and `APP_URL` when pairing with a live Laravel server.
+- **Security**: No credentials, reset tokens, or private API responses are persisted in `localStorage`, `sessionStorage`, or Workbox caches (`runtimeCaching: []`, `navigateFallbackDenylist` blocks `/api`, `/sanctum`, and auth routes). Only the non-sensitive `small-steps:theme` appearance preference is stored locally.
 
 ## Checks and build
 
@@ -46,6 +51,4 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-`npm run format` formats source files. `npm run api:generate` regenerates TypeScript types from `docs/openapi.yaml`. Commit the generated file when the contract changes. To test with an installed compatible Chromium instead, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to its executable path.
-
-`npm run build` writes the static bundle to `dist/`. `npm run preview` serves that bundle locally. The current scope is application composition, placeholder routes, styling tokens, API preparation, tests, and the PWA manifest. Live authentication, feature screens, icon assets, service worker registration, and device installation verification are later milestones.
+For contract updates, modify `docs/openapi.yaml` in the approved workflow and regenerate types with `npm run api:generate`.

@@ -1,4 +1,5 @@
 import type { PropsWithChildren } from 'react';
+import { Card } from '@/components/ui/Card';
 
 type PlaceholderScreenProps = PropsWithChildren<{
     title: string;
@@ -11,18 +12,20 @@ export function PlaceholderScreen({
     children,
 }: PlaceholderScreenProps) {
     return (
-        <section
+        <Card
             aria-labelledby="page-title"
-            className="space-y-3 rounded-xl border border-border bg-surface p-6 sm:p-8"
+            className="mx-auto max-w-xl space-y-4 p-6 sm:p-8"
         >
             <h1
                 id="page-title"
-                className="text-2xl font-semibold tracking-tight"
+                className="text-2xl font-semibold tracking-tight text-balance"
             >
                 {title}
             </h1>
-            <p className="text-muted-foreground">{description}</p>
+            <p className="text-sm leading-relaxed text-muted-foreground">
+                {description}
+            </p>
             {children}
-        </section>
+        </Card>
     );
 }

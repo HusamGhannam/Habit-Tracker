@@ -28,19 +28,40 @@ export default defineConfig(({ mode }) => {
             react(),
             tailwindcss(),
             VitePWA({
-                injectRegister: null,
+                registerType: 'autoUpdate',
+                injectRegister: 'auto',
                 devOptions: { enabled: false },
                 manifest: {
                     name: 'Small Steps',
                     short_name: 'Steps',
+                    description:
+                        'Calm, minimalist habit tracking and personal growth.',
                     start_url: '/habits',
                     scope: '/',
                     display: 'standalone',
-                    theme_color: '#F6F7F9',
-                    background_color: '#F6F7F9',
+                    theme_color: '#F7F8FA',
+                    background_color: '#F7F8FA',
+                    icons: [
+                        {
+                            src: '/icons/icon-192.png',
+                            sizes: '192x192',
+                            type: 'image/png',
+                        },
+                        {
+                            src: '/icons/icon-512.png',
+                            sizes: '512x512',
+                            type: 'image/png',
+                        },
+                        {
+                            src: '/icons/icon-maskable-512.png',
+                            sizes: '512x512',
+                            type: 'image/png',
+                            purpose: 'maskable',
+                        },
+                    ],
                 },
                 workbox: {
-                    globPatterns: ['**/*.{js,css,html,webmanifest}'],
+                    globPatterns: ['**/*.{js,css,html,webmanifest,png,svg}'],
                     navigateFallbackDenylist: [
                         /^\/(?:api|sanctum)(?:\/|\?|$)/,
                         /^\/(?:login|register|forgot-password|reset-password)(?:\/|\?|$)/,
@@ -49,7 +70,18 @@ export default defineConfig(({ mode }) => {
                 },
             }),
         ],
-        server: { host: '127.0.0.1', port: 3000, strictPort: true, proxy },
-        preview: { proxy },
+        server: {
+            host: '0.0.0.0',
+            port: 3000,
+            strictPort: true,
+            allowedHosts: true,
+            proxy,
+        },
+        preview: {
+            host: '0.0.0.0',
+            port: 3000,
+            allowedHosts: true,
+            proxy,
+        },
     };
 });
