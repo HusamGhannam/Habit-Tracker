@@ -1,0 +1,97 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+    --color-background: var(--background);
+    --color-surface: var(--surface);
+    --color-surface-muted: var(--surface-muted);
+    --color-surface-hover: var(--surface-hover);
+    --color-surface-active: var(--surface-active);
+    --color-foreground: var(--foreground);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-border: var(--border);
+    --color-border-strong: var(--border-strong);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary-hover: var(--primary-hover);
+    --color-primary-active: var(--primary-active);
+    --color-ring: var(--focus);
+    --color-selected: var(--selected-bg);
+    --color-selected-foreground: var(--selected-fg);
+    --color-selected-border: var(--selected-border);
+    --color-disabled: var(--disabled-bg);
+    --color-disabled-foreground: var(--disabled-fg);
+    --color-disabled-border: var(--disabled-border);
+    --color-success: var(--success);
+    --color-success-bg: var(--success-bg);
+    --color-success-foreground: var(--success-fg);
+    --color-success-border: var(--success-border);
+    --color-warning: var(--warning);
+    --color-warning-bg: var(--warning-bg);
+    --color-warning-foreground: var(--warning-fg);
+    --color-warning-border: var(--warning-border);
+    --color-destructive: var(--danger);
+    --color-destructive-bg: var(--danger-bg);
+    --color-destructive-foreground: var(--danger-fg);
+    --color-destructive-border: var(--danger-border);
+    --color-info: var(--info);
+    --color-info-bg: var(--info-bg);
+    --color-info-foreground: var(--info-fg);
+    --color-info-border: var(--info-border);
+    --color-card: var(--surface);
+    --color-card-foreground: var(--foreground);
+    --color-muted: var(--surface-muted);
+    --color-input: var(--border);
+    --color-heatmap-0: var(--heatmap-level-0);
+    --color-heatmap-1: var(--heatmap-level-1);
+    --color-heatmap-2: var(--heatmap-level-2);
+    --color-heatmap-3: var(--heatmap-level-3);
+    --color-heatmap-4: var(--heatmap-level-4);
+    --color-heatmap-selected: var(--heatmap-selected-ring);
+    --color-heatmap-missing: var(--heatmap-missing-bg);
+    --color-heatmap-missing-border: var(--heatmap-missing-border);
+    --color-heatmap-future: var(--heatmap-future-bg);
+    --color-heatmap-future-border: var(--heatmap-future-border);
+    --font-sans:
+        -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+}
+
+@layer base {
+    html {
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+        @apply min-h-dvh bg-background font-sans text-base leading-normal text-foreground antialiased;
+    }
+
+    a {
+        @apply text-primary underline-offset-4;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}
+
+.pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.pt-safe {
+    padding-top: env(safe-area-inset-top, 0px);
+}

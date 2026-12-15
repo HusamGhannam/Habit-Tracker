@@ -1,0 +1,233 @@
+:root {
+    color-scheme: light dark;
+
+    /* Core surfaces & typography — Light Theme */
+    --background: #f7f8fa;
+    --surface: #ffffff;
+    --surface-muted: #eef2f6;
+    --surface-hover: #f1f5f9;
+    --surface-active: #e2e8f0;
+    --foreground: #172033;
+    --muted-foreground: #64748b;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+
+    /* Primary action */
+    --primary: #2563eb;
+    --primary-foreground: #ffffff;
+    --primary-hover: #1d4ed8;
+    --primary-active: #1e40af;
+
+    /* Focus & selection */
+    --focus: #2563eb;
+    --selected-bg: #eff6ff;
+    --selected-fg: #1d4ed8;
+    --selected-border: #93c5fd;
+
+    /* Disabled */
+    --disabled-bg: #f1f5f9;
+    --disabled-fg: #94a3b8;
+    --disabled-border: #e2e8f0;
+
+    /* Semantic: Success */
+    --success: #15803d;
+    --success-bg: #ecfdf5;
+    --success-fg: #14532d;
+    --success-border: #bbf7d0;
+
+    /* Semantic: Warning */
+    --warning: #b45309;
+    --warning-bg: #fffbeb;
+    --warning-fg: #78350f;
+    --warning-border: #fde68a;
+
+    /* Semantic: Error / Danger */
+    --danger: #dc2626;
+    --danger-bg: #fef2f2;
+    --danger-fg: #7f1d1d;
+    --danger-border: #fecaca;
+
+    /* Semantic: Info */
+    --info: #1d4ed8;
+    --info-bg: #eff6ff;
+    --info-fg: #1e3a8a;
+    --info-border: #bfdbfe;
+
+    /* Activity Heatmap (GitHub-inspired sequential green scale) */
+    --heatmap-level-0: #ebedf0;
+    --heatmap-level-1: #9be9a8;
+    --heatmap-level-2: #40c463;
+    --heatmap-level-3: #30a14e;
+    --heatmap-level-4: #216e39;
+    --heatmap-cell-edge: rgba(15, 23, 42, 0.06);
+    --heatmap-selected-ring: #172033;
+    --heatmap-missing-bg: #f8fafc;
+    --heatmap-missing-border: #cbd5e1;
+    --heatmap-future-bg: #ffffff;
+    --heatmap-future-border: #e2e8f0;
+
+    /* Spacing scale (4px multiples) */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.25rem;
+    --space-6: 1.5rem;
+    --space-8: 2rem;
+    --space-10: 2.5rem;
+    --space-12: 3rem;
+    --space-16: 4rem;
+
+    --gutter-mobile: 1rem;
+    --gutter-desktop: 1.5rem;
+    --section-gap: 2rem;
+    --card-padding: 1.25rem;
+
+    /* Border radii */
+    --radius-sm: 0.5rem;
+    --radius-md: 0.75rem;
+    --radius-lg: 1rem;
+    --radius-xl: 1.5rem;
+    --radius-full: 9999px;
+
+    /* Elevation (restrained) */
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+    --shadow-overlay: 0 16px 40px rgba(15, 23, 42, 0.14);
+
+    /* Motion */
+    --duration-fast: 120ms;
+    --duration-normal: 180ms;
+    --ease-standard: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not(.light) {
+        --background: #0f1117;
+        --surface: #191d27;
+        --surface-muted: #222836;
+        --surface-hover: #242b3a;
+        --surface-active: #2e3648;
+        --foreground: #f1f5f9;
+        --muted-foreground: #94a3b8;
+        --border: #2b3240;
+        --border-strong: #3b4457;
+
+        --primary: #60a5fa;
+        --primary-foreground: #0f172a;
+        --primary-hover: #93c5fd;
+        --primary-active: #3b82f6;
+
+        --focus: #60a5fa;
+        --selected-bg: #172554;
+        --selected-fg: #bfdbfe;
+        --selected-border: #3b82f6;
+
+        --disabled-bg: #161a23;
+        --disabled-fg: #64748b;
+        --disabled-border: #252b38;
+
+        --success: #4ade80;
+        --success-bg: #0f291e;
+        --success-fg: #bbf7d0;
+        --success-border: #1e4d36;
+
+        --warning: #fbbf24;
+        --warning-bg: #2a1f0d;
+        --warning-fg: #fde68a;
+        --warning-border: #573d16;
+
+        --danger: #f87171;
+        --danger-bg: #2e1418;
+        --danger-fg: #fecaca;
+        --danger-border: #5c232b;
+
+        --info: #60a5fa;
+        --info-bg: #13233d;
+        --info-fg: #bfdbfe;
+        --info-border: #23416e;
+
+        --heatmap-level-0: #30363d;
+        --heatmap-level-1: #0e4429;
+        --heatmap-level-2: #006d32;
+        --heatmap-level-3: #26a641;
+        --heatmap-level-4: #39d353;
+        --heatmap-cell-edge: rgba(241, 245, 249, 0.08);
+        --heatmap-selected-ring: #f8fafc;
+        --heatmap-missing-bg: #161b22;
+        --heatmap-missing-border: #3b4457;
+        --heatmap-future-bg: #191d27;
+        --heatmap-future-border: #2b3240;
+
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+        --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.36);
+        --shadow-overlay: 0 20px 44px rgba(0, 0, 0, 0.52);
+    }
+}
+
+:root.dark {
+    color-scheme: dark;
+    --background: #0f1117;
+    --surface: #191d27;
+    --surface-muted: #222836;
+    --surface-hover: #242b3a;
+    --surface-active: #2e3648;
+    --foreground: #f1f5f9;
+    --muted-foreground: #94a3b8;
+    --border: #2b3240;
+    --border-strong: #3b4457;
+
+    --primary: #60a5fa;
+    --primary-foreground: #0f172a;
+    --primary-hover: #93c5fd;
+    --primary-active: #3b82f6;
+
+    --focus: #60a5fa;
+    --selected-bg: #172554;
+    --selected-fg: #bfdbfe;
+    --selected-border: #3b82f6;
+
+    --disabled-bg: #161a23;
+    --disabled-fg: #64748b;
+    --disabled-border: #252b38;
+
+    --success: #4ade80;
+    --success-bg: #0f291e;
+    --success-fg: #bbf7d0;
+    --success-border: #1e4d36;
+
+    --warning: #fbbf24;
+    --warning-bg: #2a1f0d;
+    --warning-fg: #fde68a;
+    --warning-border: #573d16;
+
+    --danger: #f87171;
+    --danger-bg: #2e1418;
+    --danger-fg: #fecaca;
+    --danger-border: #5c232b;
+
+    --info: #60a5fa;
+    --info-bg: #13233d;
+    --info-fg: #bfdbfe;
+    --info-border: #23416e;
+
+    --heatmap-level-0: #30363d;
+    --heatmap-level-1: #0e4429;
+    --heatmap-level-2: #006d32;
+    --heatmap-level-3: #26a641;
+    --heatmap-level-4: #39d353;
+    --heatmap-cell-edge: rgba(241, 245, 249, 0.08);
+    --heatmap-selected-ring: #f8fafc;
+    --heatmap-missing-bg: #161b22;
+    --heatmap-missing-border: #3b4457;
+    --heatmap-future-bg: #191d27;
+    --heatmap-future-border: #2b3240;
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+    --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.36);
+    --shadow-overlay: 0 20px 44px rgba(0, 0, 0, 0.52);
+}
+
+:root.light {
+    color-scheme: light;
+}
