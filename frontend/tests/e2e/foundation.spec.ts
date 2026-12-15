@@ -41,7 +41,15 @@ test('protected routes fail closed without a verified session and manifest inclu
         }
     });
 
-    await page.goto('/habits/42');
+    await page.route('**/api/v1/me', (route) =>
+        route.fulfill({ status: 401, json: { message: 'Unauthenticated.' } }),
+    );
+    const session = page.waitForRequest('**/api/v1/me');
+    await page.goto('/habits/42?tab=history');
+    // Sanctum needs the first-party origin, but private paths and queries must stay local.
+    expect(await (await session).headerValue('referer')).toBe(
+        new URL('/', page.url()).href,
+    );
     // Without a live Laravel session, /me fails verification or redirects to /login — protected habit content never renders
     await expect(
         page.getByRole('heading', {
@@ -65,4 +73,31 @@ test('protected routes fail closed without a verified session and manifest inclu
             expect.objectContaining({ sizes: '512x512', type: 'image/png' }),
         ]),
     });
+});
+
+test('login sends the Sanctum cookie and XSRF header through the same origin', async ({
+    page,
+}) => {
+    await page.route('**/api/v1/me', (route) =>
+        route.fulfill({ status: 401, json: { message: 'Unauthenticated.' } }),
+    );
+    await page.route('**/sanctum/csrf-cookie', (route) =>
+        route.fulfill({
+            status: 204,
+            headers: {
+                'Set-Cookie': 'XSRF-TOKEN=test%3D; Path=/; SameSite=Lax',
+            },
+        }),
+    );
+    await page.route('**/api/v1/auth/login', (route) =>
+        route.fulfill({ status: 422, json: { message: 'Invalid login.' } }),
+    );
+    await page.goto('/login');
+    await page.locator('#login-email').fill('tester@example.com');
+    await page.locator('#login-password').fill('example-input');
+    const login = page.waitForRequest('**/api/v1/auth/login');
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    const request = await login;
+    expect(await request.headerValue('x-xsrf-token')).toBe('test=');
+    expect(await request.headerValue('cookie')).toContain('XSRF-TOKEN=test%3D');
 });

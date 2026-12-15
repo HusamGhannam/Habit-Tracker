@@ -11,6 +11,9 @@ function createSanctumRootClient(
     settings = readEnvironment(import.meta.env),
 ): CsrfHttpClient {
     return axios.create({
+        // Sanctum checks the first-party origin even on GET. Keep private paths out of Referer.
+        adapter: 'fetch',
+        fetchOptions: { mode: 'same-origin', referrerPolicy: 'strict-origin' },
         baseURL: '/',
         timeout: settings.apiTimeoutMs,
         allowAbsoluteUrls: false,

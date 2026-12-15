@@ -21,6 +21,9 @@ describe('Auth redirect validation', () => {
         );
         expect(validateSafeReturnPath('http://127.0.0.1:9000')).toBe('/habits');
         expect(validateSafeReturnPath('//evil.example/path')).toBe('/habits');
+        expect(validateSafeReturnPath('/habits/..//evil.example')).toBe(
+            '/habits',
+        );
         expect(validateSafeReturnPath('/\\evil.example')).toBe('/habits');
         expect(validateSafeReturnPath('javascript:alert(1)')).toBe('/habits');
         expect(validateSafeReturnPath('/api/v1/me')).toBe('/habits');

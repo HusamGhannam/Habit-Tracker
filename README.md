@@ -27,6 +27,12 @@ Use PHP 8.4 with PDO PostgreSQL, Composer, and local PostgreSQL 17. For scaffold
 4. Set `HABIT_TEST_DB_HOST`, `HABIT_TEST_DB_PORT`, `HABIT_TEST_DB_USERNAME`, and `HABIT_TEST_DB_PASSWORD` for the local test database as needed. Use process settings or an ignored `.env.testing` file. Run `APP_ENV=testing php artisan migrate`, then `composer test`. The test connection is fixed to `habits_tracker_test` and verifies the connected database and role. Use uncached configuration and run the Laravel suite serially.
 5. For frontend assets, run `npm ci --ignore-scripts` followed by `npm run build`.
 
+### Small Steps frontend
+
+The React PWA and Laravel scaffold have independent npm lockfiles. From the repository root, run `npm --prefix frontend ci --ignore-scripts`, then `npm run frontend:dev` for the fixture-backed app on port 3000 or `npm run frontend:build` for the production bundle. The root `npm run build` still builds Laravel assets.
+
+For local API integration, run Laravel on port 8000 and use `npm --prefix frontend run preview -- --port 4173` after building the PWA. Open the preview with the hostname `localhost` to match the example session cookie domain. Set Laravel's `APP_URL` to the preview origin for recovery links. See the [frontend guide](frontend/README.md) for checks and proxy settings.
+
 ### Account API prerequisites
 
 - Install the distro timezone database and its `zic` and `zdump` utilities. Run `php artisan habits:archive-timezones` to compile the installed `tzdata.zi` into `storage/app/private/tzdb/<release>`. Set `HABIT_TZDB_RELEASE` to the release printed by the command. `HABIT_TZDB_ARCHIVE` can set an absolute archive path. Retain every referenced release in shared, backed-up storage across deploys. Selecting a newer release leaves existing history pinned.

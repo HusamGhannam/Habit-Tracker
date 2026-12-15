@@ -31,7 +31,10 @@ export function validateSafeReturnPath(
 
     try {
         const parsed = new URL(trimmed, 'http://localhost');
-        if (parsed.origin !== 'http://localhost') {
+        if (
+            parsed.origin !== 'http://localhost' ||
+            parsed.pathname.startsWith('//')
+        ) {
             return fallback;
         }
 
