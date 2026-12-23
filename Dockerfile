@@ -1,7 +1,7 @@
 FROM node:24-trixie-slim AS frontend
 WORKDIR /ui
 COPY frontend/package*.json ./
-RUN --mount=type=secret,id=local_ca,target=/etc/ssl/certs/ca-certificates.crt NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt npm ci --ignore-scripts --no-audit
+RUN npm ci --ignore-scripts --no-audit
 COPY frontend/ ./
 RUN NODE_ENV=production npm run build
 
@@ -15,7 +15,7 @@ FROM php AS backend
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 WORKDIR /var/www/app
 COPY composer.json composer.lock ./
-RUN --mount=type=secret,id=local_ca,target=/etc/ssl/certs/ca-certificates.crt composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-interaction
+RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-interaction
 COPY . .
 RUN rm -rf frontend && mkdir -p bootstrap/cache storage/app/private storage/framework/cache/data \
     storage/framework/sessions storage/framework/views storage/logs \

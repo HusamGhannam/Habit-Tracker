@@ -45,6 +45,6 @@ Run the [live Playwright check](LIVE_INTEGRATION.md) from step 3. It creates tes
 
 ## Local release verification
 
-The image was built in the cloud workspace using its CA bundle as an optional BuildKit secret during dependency installation. Standard Railway builds use the base images' certificate stores. The local test used a disposable PostgreSQL 17 container and an injected port of 4199. All 13 migrations applied on first boot. Replacement containers reused the database and timezone archive and reported no outstanding migrations.
+Railway builds use the base images' certificate stores. The Railway builder rejects secret mounts even when they are optional. If a local proxy requires a custom CA, use a temporary Dockerfile outside the checkout for local verification. The local test used a disposable PostgreSQL 17 container and an injected port of 4199. All 13 migrations applied on first boot. Replacement containers reused the database and timezone archive and reported no outstanding migrations.
 
 The final image passed the live registration, habit creation, logging, logout, login and history journey in desktop Chromium, a 390 × 844 touch viewport and iPhone 13 emulation in Chromium. The measurement selector now shrinks to fit smaller screens. Browser navigation to a protected API endpoint now returns JSON 401 for guests. The health endpoint, SPA routes and service worker returned 200, and Sanctum's CSRF endpoint returned 204. Railway networking, HTTPS termination, backups and email delivery still need verification on the actual service.
