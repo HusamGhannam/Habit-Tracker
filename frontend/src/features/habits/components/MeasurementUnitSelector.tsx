@@ -121,7 +121,7 @@ export function MeasurementUnitSelector({
                                 onPredefinedSelect(nextValue);
                             }}
                             className={cn(
-                                'min-h-11 flex-1 rounded-lg border bg-surface px-3.5 py-2 text-base text-foreground transition-colors focus:outline-none disabled:cursor-not-allowed disabled:border-disabled-border disabled:bg-disabled disabled:text-disabled-foreground',
+                                'min-h-11 min-w-0 flex-1 rounded-lg border bg-surface px-3.5 py-2 text-base text-foreground transition-colors focus:outline-none disabled:cursor-not-allowed disabled:border-disabled-border disabled:bg-disabled disabled:text-disabled-foreground',
                                 unitError
                                     ? 'border-destructive focus:border-destructive'
                                     : 'border-border focus:border-primary',

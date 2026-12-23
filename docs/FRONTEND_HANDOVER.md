@@ -5,7 +5,7 @@
 The `frontend/` package is an **interactive React + TypeScript + Vite PWA user interface prepared for Laravel Sanctum integration** covering all approved features in `docs/01`–`09`, `docs/frontend full plan.md`, and `docs/openapi.yaml`.
 
 - **Verified locally**: Static type safety (`tsc --noEmit`), strict linting (`eslint --max-warnings 0` including layer boundaries), formatting (`prettier --check`), OpenAPI schema sync (`npm run api:check`), Vitest unit and React Testing Library integration suites using isolated `src/mocks/*` fixtures, and production Vite bundle + Workbox SW compilation (`NODE_ENV=production npm run build`).
-- **Not yet verified against live infrastructure**: Live HTTP cookies/CSRF round-trips against a running Laravel + PostgreSQL instance, Playwright execution in this build container, and real iPhone Safari home-screen installation. Section 7 lists the exact live-environment verification checklist required prior to deployment.
+- **Live integration**: Desktop and mobile-emulated Chromium passed the [Laravel and PostgreSQL persistence journey](LIVE_INTEGRATION.md). Section 7 covers additional pre-launch checks, including physical iPhone installation.
 
 ---
 

@@ -18,6 +18,10 @@ Approved design, 7 December 2026. See [implementation status](docs/IMPLEMENTATIO
 | [Decision register](docs/decisions/0001-open-decisions.md) | Unresolved details and proposed resolutions |
 | [AGENTS.md](AGENTS.md) | Mandatory coding-agent instructions |
 
+## Deployment
+
+See the [Railway deployment guide](docs/RAILWAY.md) for the Docker build, PostgreSQL reference, persistent storage and release checks.
+
 ## Development
 Use PHP 8.4 with PDO PostgreSQL, Composer, and local PostgreSQL 17. For scaffold assets, use Node 22.12+ on the Node 22 line or Node 24.
 
@@ -30,6 +34,8 @@ Use PHP 8.4 with PDO PostgreSQL, Composer, and local PostgreSQL 17. For scaffold
 ### Small Steps frontend
 
 The React PWA and Laravel scaffold have independent npm lockfiles. From the repository root, run `npm --prefix frontend ci --ignore-scripts`, then `npm run frontend:dev` for the fixture-backed app on port 3000 or `npm run frontend:build` for the production bundle. The root `npm run build` still builds Laravel assets.
+
+See the [live integration check](docs/LIVE_INTEGRATION.md) for a repeatable Playwright test against Laravel and PostgreSQL, including cloud port settings.
 
 For local API integration, run Laravel on port 8000 and use `npm --prefix frontend run preview -- --port 4173` after building the PWA. Open the preview with the hostname `localhost` to match the example session cookie domain. Set Laravel's `APP_URL` to the preview origin for recovery links. See the [frontend guide](frontend/README.md) for checks and proxy settings.
 

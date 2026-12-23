@@ -101,3 +101,9 @@ test('profile belongs to the session identity and increments a matching version 
     $this->patchJson('/api/v1/me', ['name' => 'Stale', 'version' => 1])->assertConflict()->assertJsonPath('error.code', 'VERSION_CONFLICT');
     expect($user->refresh()->name)->toBe('New name');
 });
+
+test('browser navigation to the account API returns a JSON guest error', function () {
+    $this->get('/api/v1/me', ['Accept' => 'text/html'])
+        ->assertUnauthorized()
+        ->assertJsonPath('error.code', 'UNAUTHENTICATED');
+});

@@ -13,4 +13,4 @@ All twelve UI implementation phases (**Phases 01–12**) are implemented in `fro
 ## Verification boundary (honest scope)
 
 - **Verified**: TypeScript typecheck, ESLint (zero warnings + layer restriction rules), Prettier formatting, OpenAPI contract drift check (`openapi:check`), Vitest unit & component integration test suites (against `src/mocks/*`), and production Vite/Workbox build with dead-code elimination of `src/mocks/*`.
-- **Not verified in this run**: Live end-to-end execution against a running Laravel API/PostgreSQL instance, live Playwright browser run against the preview server in this container, and physical iPhone/Safari standalone home-screen installation. See `docs/FRONTEND_HANDOVER.md` for the exact pre-launch verification checklist.
+- **Live verification**: The [Playwright persistence test](LIVE_INTEGRATION.md) passed in desktop and mobile-emulated Chromium against Laravel and PostgreSQL. Physical iPhone/Safari installation remains unverified.
