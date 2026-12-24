@@ -76,7 +76,7 @@ export const resetPasswordSchema = z
         token: z
             .string()
             .trim()
-            .min(1, 'This reset link is missing a security token.')
+            .min(1, 'Enter your recovery code or open a valid reset link.')
             .max(255, 'The recovery token is invalid.'),
         password: newPasswordSchema,
         password_confirmation: z.string().min(1, 'Confirm your new password.'),

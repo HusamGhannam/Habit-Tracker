@@ -102,7 +102,12 @@ export function ForgotPasswordPage() {
                 }
                 footer={
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span>Remembered your password?</span>
+                        <Link
+                            to="/reset-password?code=1"
+                            className="inline-flex min-h-11 items-center font-semibold text-primary"
+                        >
+                            Use a recovery code
+                        </Link>
                         <Link
                             to="/login"
                             className="inline-flex min-h-11 items-center font-semibold text-primary"

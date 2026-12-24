@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: small-steps
+    runtime: docker
+    plan: free
+    healthCheckPath: /up
+    envVars:
+      - key: APP_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: DB_SSLMODE
+        value: require
+      - key: HABIT_PERSONAL_MODE
+        value: "true"
+      - key: HABIT_OWNER_EMAIL
+        sync: false
+      - key: HABIT_OWNER_PASSWORD_HASH
+        sync: false
+      - key: HABIT_OWNER_TIMEZONE
+        value: UTC
+      - key: HABIT_RECOVERY_DIGESTS
+        sync: false
+      - key: HABIT_TZDB_ARCHIVE
+        value: /var/www/app/storage/app/private/tzdb
+      - key: HABIT_TZDB_SOURCE
+        value: /var/www/app/deploy/tzdata-2026c.zi

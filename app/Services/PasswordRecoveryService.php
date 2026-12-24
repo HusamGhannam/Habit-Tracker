@@ -19,7 +19,7 @@ final class PasswordRecoveryService
 {
     public function sendLink(string $email): void
     {
-        if (! $this->canSendResetLink(config('mail.default'))) {
+        if (config('personal.enabled') || ! $this->canSendResetLink(config('mail.default'))) {
             throw new ApiProblem(503, 'SERVICE_UNAVAILABLE', 'Password recovery is temporarily unavailable.');
         }
 
@@ -69,7 +69,7 @@ final class PasswordRecoveryService
 
         $ancestors[] = $name;
         foreach ($mailer['mailers'] ?? [] as $child) {
-            if (! $this->canSendResetLink($child, $ancestors)) {
+            if (config('personal.enabled') || ! $this->canSendResetLink($child, $ancestors)) {
                 return false;
             }
         }
@@ -79,6 +79,12 @@ final class PasswordRecoveryService
 
     public function reset(#[SensitiveParameter] array $credentials): void
     {
+        if (config('personal.enabled')) {
+            $this->resetWithRecoveryCode($credentials);
+
+            return;
+        }
+
         [$result, $changedUser] = DB::transaction(function () use ($credentials): array {
             User::query()->where('email', $credentials['email'])->lockForUpdate()->first();
             $changedUser = null;
@@ -103,5 +109,48 @@ final class PasswordRecoveryService
         if ($changedUser !== null) {
             event(new PasswordReset($changedUser));
         }
+    }
+
+    private function resetWithRecoveryCode(#[SensitiveParameter] array $credentials): void
+    {
+        $digest = hash('sha256', $credentials['token']);
+        $allowed = array_map('trim', explode(',', (string) config('personal.recovery_digests')));
+        $email = Str::lower(trim((string) config('personal.owner_email')));
+        $valid = false;
+
+        foreach ($allowed as $candidate) {
+            $valid = hash_equals($candidate, $digest) || $valid;
+        }
+
+        $user = DB::transaction(function () use ($valid, $email, $digest, $credentials): ?User {
+            if (! $valid || $credentials['email'] !== $email) {
+                return null;
+            }
+
+            $user = User::query()->where('email', $email)->lockForUpdate()->first();
+            if ($user === null || DB::table('redeemed_recovery_codes')->where('digest', $digest)->exists()) {
+                return null;
+            }
+
+            if (Hash::check($credentials['password'], $user->password)) {
+                throw ValidationException::withMessages(['password' => 'Choose a different password.']);
+            }
+
+            $user->password = $credentials['password'];
+            $user->setRememberToken(Str::random(60));
+            $user->version++;
+            $user->save();
+            DB::table('redeemed_recovery_codes')->insert(['digest' => $digest]);
+            Password::deleteToken($user);
+            DB::table('sessions')->where('user_id', $user->id)->delete();
+
+            return $user;
+        });
+
+        if ($user === null) {
+            throw ValidationException::withMessages(['token' => 'The recovery code is invalid or has already been used.']);
+        }
+
+        event(new PasswordReset($user));
     }
 }

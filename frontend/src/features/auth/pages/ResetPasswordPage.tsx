@@ -35,6 +35,7 @@ const RESET_DEV_SCENARIOS: readonly {
 
 export function ResetPasswordPage() {
     const [searchParams] = useSearchParams();
+    const usingCode = searchParams.get('code') === '1';
     const initialTokenRef = useRef(searchParams.get('token')?.trim() ?? '');
     const initialEmailRef = useRef(
         searchParams.get('email')?.trim().toLowerCase() ?? '',
@@ -155,7 +156,9 @@ export function ResetPasswordPage() {
                 }
                 errorTitle={
                     isTokenInvalidError
-                        ? 'Recovery link expired'
+                        ? usingCode
+                            ? 'Recovery code rejected'
+                            : 'Recovery link expired'
                         : 'Unable to reset password'
                 }
                 footer={
@@ -201,7 +204,7 @@ export function ResetPasswordPage() {
                             Continue to sign in
                         </Link>
                     </div>
-                ) : !hasRequiredLinkParams ? (
+                ) : !hasRequiredLinkParams && !usingCode ? (
                     <div className="space-y-4">
                         <InlineAlert
                             tone="warning"
@@ -228,7 +231,29 @@ export function ResetPasswordPage() {
                         })}
                         className="space-y-4"
                     >
-                        <input type="hidden" {...register('token')} />
+                        {usingCode ? (
+                            <div className="space-y-1.5">
+                                <Label htmlFor="reset-code">
+                                    Recovery code
+                                </Label>
+                                <Input
+                                    id="reset-code"
+                                    type="password"
+                                    autoComplete="off"
+                                    autoCapitalize="none"
+                                    spellCheck={false}
+                                    invalid={Boolean(errors.token)}
+                                    aria-describedby="reset-code-error"
+                                    {...register('token')}
+                                />
+                                <FormFieldError
+                                    id="reset-code-error"
+                                    message={errors.token?.message}
+                                />
+                            </div>
+                        ) : (
+                            <input type="hidden" {...register('token')} />
+                        )}
 
                         <div className="space-y-1.5">
                             <Label htmlFor="reset-email">Account email</Label>
@@ -301,7 +326,7 @@ export function ResetPasswordPage() {
                             />
                         </div>
 
-                        {isTokenInvalidError ? (
+                        {isTokenInvalidError && !usingCode ? (
                             <p className="text-sm text-muted-foreground">
                                 Need a fresh email?{' '}
                                 <Link

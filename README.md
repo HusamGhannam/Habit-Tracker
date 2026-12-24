@@ -20,6 +20,8 @@ Approved design, 7 December 2026. See [implementation status](docs/IMPLEMENTATIO
 
 ## Deployment
 
+For a personal deployment, see the [Render and Neon setup](docs/RENDER.md).
+
 See the [Railway deployment guide](docs/RAILWAY.md) for the Docker build, PostgreSQL reference, persistent storage and release checks.
 
 ## Development

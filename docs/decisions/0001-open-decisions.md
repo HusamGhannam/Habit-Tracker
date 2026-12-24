@@ -16,7 +16,7 @@ Approved architecture is not permission to invent business semantics. The follow
 | D10 | Runtime/cloud compatibility | Verify Laravel 13 PHP, PostgreSQL extensions, Sanctum, Pest, deployment and scheduler before install. |
 | D11 | API fine-grained schema | OpenAPI includes proposed defaults/response shape refinements; approve them, especially cancellation of pending changes (not an endpoint), version fields, max limits, analytics series and null semantics. |
 | D12 | Deletion | Cascade policy proposed for permanent parent deletion; no user-facing permanent habit/account deletion use case approved. Confirm policy and backup retention. |
-| D13 | Authentication | Same-site deployment assumed; decide email verification (not a V1 use case), login/register session response, password-change session invalidation and recovery email delivery. |
+| D13 | Authentication | Same-site deployment assumed; decide email verification (not a V1 use case), login/register session response, password-change session invalidation and recovery email delivery. Personal installations can opt into owner provisioning and one-time recovery codes. See [Render setup](../RENDER.md). |
 | D14 | Performance | Rate limits, page size 100, p95 targets provisional; define range/bucket response bounds and benchmark. |
 | D15 | Frontend | React/Vue choice and exact deployment topology deferred. |
 | D16 | Status timestamp collision | Use monotonic event order under lock; ensure timestamp uniqueness without changing actual historical semantics. |

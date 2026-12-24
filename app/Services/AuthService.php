@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\DTOs\AccountProfile;
+use App\Exceptions\ApiProblem;
 use App\Models\User;
 use App\Models\UserTimezoneHistory;
 use Carbon\CarbonImmutable;
@@ -23,6 +24,18 @@ final class AuthService
     ) {}
 
     public function register(string $name, string $email, #[SensitiveParameter] string $password, string $timezone): AccountProfile
+    {
+        if (config('personal.enabled')) {
+            throw new ApiProblem(403, 'FORBIDDEN', 'Public registration is disabled.');
+        }
+
+        $profile = $this->createAccount($name, $email, $password, $timezone);
+        $this->auth->guard('web')->login($profile->user);
+
+        return $profile;
+    }
+
+    public function createAccount(string $name, string $email, #[SensitiveParameter] string $password, string $timezone): AccountProfile
     {
         $at = CarbonImmutable::now('UTC');
         $release = $this->timezones->validateActiveRelease($timezone);
@@ -45,9 +58,6 @@ final class AuthService
 
             throw ValidationException::withMessages(['email' => 'The email is already in use.']);
         }
-
-        // Authenticate only after both registration records have committed.
-        $this->auth->guard('web')->login($user);
 
         return new AccountProfile($user, $timezone);
     }

@@ -33,6 +33,9 @@ final class AccountService
                 $this->requireVersion($user, $version);
 
                 if (isset($changes['email']) && $changes['email'] !== $user->email) {
+                    if (config('personal.enabled')) {
+                        throw ValidationException::withMessages(['email' => 'The owner email is fixed in personal mode.']);
+                    }
                     Password::broker()->deleteToken($user);
                     $user->email_verified_at = null;
                 }
